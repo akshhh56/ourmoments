@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Letter For You</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="container">
+    <a href="index.html" class="back-link">&larr; Back to all chapters</a>
+
+    <!-- Password Gate -->
+    <section id="lock-section" class="lock-box">
+      <div class="wax-seal-icon">&#10084;</div>
+      <h2 id="gate-title">This Letter Is Sealed</h2>
+      <p style="color: var(--ink-muted); font-size: 0.95rem; margin-top: 0.4rem;">
+        Enter the secret word written on your paper note to break the seal.
+      </p>
+      <form id="unlock-form" style="max-width: 320px; margin: 1rem auto 0;">
+        <input type="text" id="passcode-input" placeholder="Secret word..." autocomplete="off" required />
+        <button type="submit" class="btn">Unseal Letter</button>
+      </form>
+      <p id="lock-error" style="color: var(--accent-wax); margin-top: 0.8rem; font-size: 0.9rem;"></p>
+    </section>
+
+    <!-- Unlocked Letter Content -->
+    <article id="letter-section" class="letter-sheet" style="display:none;">
+      <div class="letter-meta">
+        <span id="letter-title">Chapter</span>
+        <span id="letter-date"></span>
+      </div>
+
+      <!-- Normal first character for Chapters 1 to 13 -->
+      <div id="letter-body" class="letter-body"></div>
+
+      <div id="photo-wrapper" class="polaroid-frame" style="display:none;">
+        <img id="letter-photo" src="" alt="Memory" />
+      </div>
+
+      <!-- Her Review / Reply Note Box -->
+      <div class="her-note-box">
+        <h4>Your note for this day...</h4>
+        <p style="font-size:0.88rem; color:var(--ink-muted);">
+          Write how you felt reading this, or leave a little reply for us to read years later.
+        </p>
+        <textarea id="her-note-input" rows="3" placeholder="Write your thoughts here..."></textarea>
+        <button id="save-note-btn" class="btn" style="padding:0.55rem 1.3rem; font-size:0.88rem;">Save My Note</button>
+        <span id="note-status" style="margin-left:0.8rem; font-size:0.85rem; color:var(--accent-wax);"></span>
+      </div>
+
+      <!-- Secret Trigger ONLY on Chapter 14 -->
+      <div id="finale-trigger" class="finale-trigger-wrap" style="display:none;">
+        <p style="font-style:italic; color:var(--ink-muted); margin-bottom:0.5rem;">
+          You have reached the final page. Look closely at where every letter began...
+        </p>
+        <button id="open-finale-btn" class="btn" style="background: var(--accent-wax);">
+          Connect Every Chapter
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <!-- Chapter 14 Grand Finale Overlay -->
+  <div id="finale-overlay" class="finale-overlay">
+    <div class="finale-banner">
+      <span class="subtitle-tag">Every first word was leading here</span>
+      <div id="secret-phrase-container" class="secret-phrase"></div>
+      <p style="margin-top:1.5rem; font-size:1.1rem; color:var(--ink-muted);">
+        Look up from your screen...
+      </p>
+    </div>
+    <div id="all-letters-recap"></div>
+    <div style="text-align:center; margin-top:2rem;">
+      <button onclick="document.getElementById('finale-overlay').classList.remove('active')" class="btn">
+        Close & Keep Reading
+      </button>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/letter-view.js"></script>
+</body>
+</html>
