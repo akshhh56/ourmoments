@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vault Control</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="container" style="max-width: 780px;">
+    <header class="site-header">
+      <span class="subtitle-tag">Private Control</span>
+      <h1>Chapter Manager</h1>
+    </header>
+
+    <!-- Admin Login -->
+    <div id="admin-login-box" class="lock-box" style="max-width:400px; margin:0 auto;">
+      <h3>Enter Master Password</h3>
+      <form id="admin-login-form">
+        <input type="password" id="admin-pass-input" placeholder="Master password..." required />
+        <button type="submit" class="btn">Access Vault</button>
+      </form>
+      <p id="admin-error" style="color:var(--accent-wax); margin-top:0.8rem;"></p>
+    </div>
+
+    <!-- Admin Chapters List -->
+    <div id="admin-dashboard" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+        <p style="color:var(--ink-muted); font-size:0.92rem;">Toggle visibility ON only when you hand her the physical letter.</p>
+        <button id="export-backup-btn" class="btn" style="margin-top:0; padding:0.5rem 1rem; font-size:0.85rem;">Download Backup</button>
+      </div>
+      <div id="admin-letters-list" style="display:flex; flex-direction:column; gap:1.5rem;"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
