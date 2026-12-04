@@ -2,13 +2,13 @@
   text-align: center;
   margin-top: 2.5rem;
   padding-top: 1.5rem;
-  border-top: 1px dashed var(--border-soft);
+  border-top: 1px dashed rgba(122, 92, 56, 0.35);
 }
 
 .finale-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(247, 242, 234, 0.98);
+  background: rgba(235, 224, 204, 0.98);
   z-index: 999;
   overflow-y: auto;
   padding: 3rem 1.2rem;
@@ -24,10 +24,10 @@
   text-align: center;
   margin: 1.5rem auto 2.5rem;
   padding: 2rem 1rem;
-  background: var(--card-paper);
+  background: var(--parchment-light);
   border: 1px solid var(--accent-gold);
   max-width: 680px;
-  box-shadow: 0 12px 40px rgba(139, 38, 53, 0.12);
+  box-shadow: 0 12px 40px rgba(122, 28, 36, 0.14);
 }
 
 .secret-phrase {
@@ -63,9 +63,10 @@
 .mini-letter-card {
   max-width: 680px;
   margin: 0 auto 1.2rem;
-  background: var(--card-paper);
-  border: 1px solid var(--border-soft);
+  background: var(--parchment-base);
+  border: 1px solid #bfa478;
   padding: 1.4rem 1.8rem;
+  box-shadow: inset 0 0 30px rgba(138, 102, 54, 0.25);
 }
 
 .mini-letter-card .first-char-highlight {
@@ -80,7 +81,7 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-    box-shadow: 0 4px 15px rgba(184, 139, 74, 0.35);
+    box-shadow: 0 4px 15px rgba(158, 115, 52, 0.35);
   }
 }
 
