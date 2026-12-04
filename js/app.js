@@ -3,13 +3,20 @@ async function loadChapters() {
   const { data, error } = await db.rpc("get_visible_chapters");
 
   if (error || !data || data.length === 0) {
-    container.innerHTML = `<p style="text-align:center; color:var(--ink-muted);">The first page is still being written...</p>`;
+    container.innerHTML = `<p style="text-align:center; color:var(--ink-faded);">The first page is still being written...</p>`;
     return;
   }
 
   const savedCache = JSON.parse(localStorage.getItem("unlocked_letters_v1") || "{}");
+  let cacheChanged = false;
 
   container.innerHTML = data.map(ch => {
+    const cachedItem = savedCache[ch.chapter_num];
+    if (cachedItem && cachedItem.seal_version !== ch.seal_version) {
+      delete savedCache[ch.chapter_num];
+      cacheChanged = true;
+    }
+
     const isUnlocked = Boolean(savedCache[ch.chapter_num]);
     return `
       <a href="letter.html?ch=${ch.chapter_num}" class="chapter-card">
@@ -23,6 +30,10 @@ async function loadChapters() {
       </a>
     `;
   }).join("");
+
+  if (cacheChanged) {
+    localStorage.setItem("unlocked_letters_v1", JSON.stringify(savedCache));
+  }
 }
 
 loadChapters();
