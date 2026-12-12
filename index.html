@@ -3,23 +3,496 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Letters Kept For You</title>
-  <link rel="stylesheet" href="css/theme.css" />
+  <title>For Manya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --parchment-base: #efe3c8;
+      --parchment-light: #f6ecd5;
+      --parchment-edge: #cbb389;
+      --ink-primary: #261810;
+      --ink-faded: #5e493a;
+      --accent-wax: #7a1c24;
+      --accent-gold: #9e7334;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #1f1712;
+      background-image:
+        radial-gradient(circle at 50% 15%, rgba(68, 49, 36, 0.55), rgba(20, 14, 10, 0.96)),
+        repeating-linear-gradient(0deg, rgba(196, 165, 118, 0.03) 0px, rgba(196, 165, 118, 0.03) 1px, transparent 1px, transparent 28px);
+      color: var(--ink-primary);
+      font-family: 'EB Garamond', Georgia, serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* --- INTRO OVERLAY: 14 SHATTERING CHAPTERS --- */
+    #intro-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: radial-gradient(circle at center, #2b1f18 0%, #140e0a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      overflow: hidden;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    #intro-stage.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #skip-intro-btn {
+      position: fixed;
+      top: 1.2rem;
+      right: 1.2rem;
+      z-index: 1010;
+      background: rgba(246, 236, 213, 0.12);
+      border: 1px solid rgba(203, 179, 137, 0.4);
+      color: #e8d8b9;
+      padding: 0.45rem 1rem;
+      border-radius: 20px;
+      font-family: 'EB Garamond', serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    #skip-intro-btn:hover {
+      background: rgba(246, 236, 213, 0.24);
+      transform: scale(1.03);
+    }
+
+    .intro-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 1.55rem;
+      color: #d9c39e;
+      margin-bottom: 1.4rem;
+      text-align: center;
+      letter-spacing: 0.4px;
+      transition: opacity 0.6s ease;
+    }
+
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(135px, 210px));
+      gap: 0.75rem;
+      max-width: 460px;
+      width: 100%;
+    }
+
+    .shard-card {
+      position: relative;
+      background: var(--parchment-light);
+      border: 1px solid var(--parchment-edge);
+      padding: 0.75rem 0.9rem;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: inset 0 0 18px rgba(156, 122, 74, 0.25), 0 6px 16px rgba(0, 0, 0, 0.45);
+      transform-origin: center center;
+      transition: transform 1.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.2s ease, filter 1s ease;
+    }
+
+    .shard-card span.ch-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ink-primary);
+    }
+
+    .shard-card span.wax-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #9e2731, #5c1016);
+      display: inline-block;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    /* Crack line across each card before breaking */
+    .shard-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, transparent 47%, rgba(43, 29, 20, 0.75) 49%, rgba(122, 28, 36, 0.6) 51%, transparent 53%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .shard-card.cracked::after {
+      opacity: 1;
+    }
+
+    .shard-card.cracked {
+      animation: shakeShard 0.35s ease-in-out;
+    }
+
+    .shard-card.shattered {
+      opacity: 0;
+      filter: blur(3px);
+      transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.72);
+    }
+
+    @keyframes shakeShard {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px) rotate(-1.5deg); }
+      75% { transform: translateX(4px) rotate(1.5deg); }
+    }
+
+    /* --- MAIN LETTER CONTAINER --- */
+    #main-letter-wrap {
+      max-width: 690px;
+      margin: 0 auto;
+      padding: 2.2rem 1rem 5rem;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    #main-letter-wrap.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-sheet {
+      position: relative;
+      background-color: var(--parchment-base);
+      background-image:
+        radial-gradient(ellipse at top left, rgba(255, 250, 238, 0.78) 0%, transparent 55%),
+        radial-gradient(ellipse at bottom right, rgba(168, 130, 78, 0.38) 0%, transparent 60%),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 31px,
+          rgba(125, 96, 58, 0.14) 32px
+        );
+      padding: 2.6rem 1.8rem 2.6rem;
+      border-radius: 3px;
+      border: 1px solid #bfa478;
+      box-shadow:
+        inset 0 0 55px rgba(138, 102, 54, 0.42),
+        inset 0 0 12px rgba(92, 62, 28, 0.35),
+        0 18px 45px rgba(0, 0, 0, 0.55),
+        4px 5px 0px #dfd0b4,
+        8px 10px 0px #cbb894;
+    }
+
+    .letter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(122, 92, 56, 0.35);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.6rem;
+      color: var(--ink-faded);
+      font-style: italic;
+      font-size: 0.95rem;
+    }
+
+    .letter-text {
+      font-size: 1.15rem;
+      line-height: 1.9;
+      color: var(--ink-primary);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .letter-signoff {
+      margin-top: 1.8rem;
+      font-family: 'Caveat', cursive;
+      font-size: 1.55rem;
+      color: var(--accent-wax);
+      line-height: 1.4;
+    }
+
+    /* --- REPLY & YES/NO BOX --- */
+    .reply-box {
+      margin-top: 2.6rem;
+      padding: 1.6rem 1.4rem;
+      background: rgba(255, 251, 242, 0.72);
+      border: 1px dashed rgba(122, 28, 36, 0.45);
+      border-radius: 4px;
+    }
+
+    .reply-box h3 {
+      font-family: 'Caveat', cursive;
+      font-size: 1.65rem;
+      color: var(--accent-wax);
+      line-height: 1.35;
+      margin-bottom: 0.7rem;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border: 1px solid #bfa478;
+      background: rgba(255, 253, 248, 0.92);
+      font-family: 'EB Garamond', serif;
+      font-size: 1.08rem;
+      color: var(--ink-primary);
+      border-radius: 3px;
+      resize: vertical;
+      margin-bottom: 1.1rem;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent-wax);
+    }
+
+    .decision-prompt {
+      font-size: 1.08rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      margin-bottom: 0.8rem;
+    }
+
+    .decision-buttons {
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .choice-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 0.75rem 1.2rem;
+      border-radius: 3px;
+      font-family: 'EB Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #bfa478;
+      background: var(--parchment-light);
+      color: var(--ink-primary);
+      transition: all 0.2s ease;
+    }
+
+    .choice-btn.selected-yes {
+      background: #245c36;
+      color: #fffdf8;
+      border-color: #1b4729;
+      box-shadow: 0 4px 12px rgba(36, 92, 54, 0.3);
+    }
+
+    .choice-btn.selected-no {
+      background: var(--accent-wax);
+      color: #fffdf8;
+      border-color: #591218;
+      box-shadow: 0 4px 12px rgba(122, 28, 36, 0.3);
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 1.2rem;
+      padding: 0.85rem 1.5rem;
+      background: var(--ink-primary);
+      color: #f7eedc;
+      border: none;
+      border-radius: 3px;
+      font-family: 'EB Garamond', serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .submit-btn:hover {
+      background: var(--accent-wax);
+    }
+
+    #status-msg {
+      margin-top: 0.9rem;
+      font-size: 1rem;
+      text-align: center;
+      color: var(--accent-wax);
+      font-weight: 500;
+    }
+  </style>
 </head>
 <body>
-  <div class="container">
-    <header class="site-header">
-      <span class="subtitle-tag">A quiet archive of moments</span>
-      <h1>Letters Kept For You</h1>
-    </header>
 
-    <main id="chapters-container" class="chapter-list">
-      <p style="text-align:center; color: var(--ink-faded);">Opening the archive...</p>
-    </main>
+  <!-- 14 SHATTERING CHAPTERS INTRO -->
+  <div id="intro-stage">
+    <button id="skip-intro-btn" type="button">Skip intro &rarr;</button>
+    <p class="intro-caption" id="intro-caption">The 14 chapters we never finished...</p>
+    <div class="chapters-grid" id="chapters-grid"></div>
   </div>
 
+  <!-- MAIN LETTER VIEW -->
+  <main id="main-letter-wrap">
+    <article class="letter-sheet">
+      <div class="letter-header">
+        <span>For Manya</span>
+        <span>From the heart</span>
+      </div>
+
+      <div class="letter-text">heyyy manya, manuu, Butter chicken,bchaaa, jaaaan.
+Sunoooo yawrr mersee ni horaaa controll plizz smjhooo meri baaat yawr, meri mnalo ek baar apne aaap koo, pliz ek baaar change krlo . Krlo naw, yawrr itna kehh rhaa hu itss something mean to meee.. schh meehh bchaw , i mm missing u more thann anything . Ahmm yawr nahi soo paraa sarr ghum rhaa apki yadon mehh, its like manjnu yrrr. Wht u wnt to do yrrr, nahi jane dunga meh, mene phele hi bola th agr khi jaoge tohh mehni kar paunga tolerate.. mehh bhott bhot bhott bhot bhott bhot bhott bhot bhott bhot bhott bhot bhott bhot bhott bhot bhott jyadaaaa hiiii pyaaaar krtaaa huuu.. mehh rhene ke lieee tyaarr hu apkee sangg friendd bankke. Niii ayegi yad kisiki, jab tk mere sth rhe hoo kuch glt hone diaa hh, jitna dataan hu usse jyada pyaar hi kiaaa. Apki koi galtii niii haii manya, naa parents kiii, naa merii. Baaat sai hui ghr pe apki ki haan nahi hai age ye bilkul vi. 12th kee baad Krna johh vi hoo, meh vi yei kheta hu yei krnaa chyiye ..  I support your brothr , mmy , papa sahi decision liaaa. Buttt aaap dost bhi toh reh sktee, yrr old chijon ki kyaa guilt hogii, sab achi hi thii agr hogii dono sun ke rooinge, jaise kal roii thh, mm its like khushi ke asun ki yar kitne bdiya pal guzare hainn. Meraaa matt socho merko kuchnii huaa, mehh bas naraaj hu kyonki, aaap durr jaaree is lie naraaaj hu, bhott jyadaa break hu manya. Achhaa lgraa ky break huaa? , at leasst friendship rkhloo 😭😭😭😭.. plizz merii baaat smjhooo naaaa. Ummm do uk chlo bhulne ki tru vi krlo but raat ko meh 1hr soya hu andd usme vi sapnaa btata hu meh, yawr sapna aiss th ki we r in same ttn, and sab kdhe hh , and u and i supported each other from farr, butt jaise hi mene dekha mehh aape chla ayaa apse haath milaya, andd huggg, schh meh bchuu itnaa intense th ki jaise hi hug kia dono rona chalu krdie, kyonki yawr ye hate ky rona ni hai, ye jo love nikl rha na abhi vi, thodi si vi caree hh jo voo hai or uska rona hh, or ye meh kabhi khtm ni krna chahta, literally apne kan meh bola th oii matt jaao naa, mene kha th meh khaa jaraa, fir aapne merko chodaa hii ni schh meh, hug se .. dekho saaf btaauu meh ni dusro ki trh ki hasna khelna chlu krduu brk hua , dusri dundhna chalu krduu. Naahh merko aap hi chyiyee basss uuu .... Nhiii hogaa control plizz aaap bhii matt kro, plizz beside ur promise thts on meee, and krte hai naa baaatt, hnesha ke lie, nahi krunga kabhi preshan . Ache dost rhenge, ek dusre ko tease krenge jaise kal krree thh, bhttt hi lucky days the manya orr aage bhi krdoo naaa. Nahi janaa chahta kahii mehh nahii janaaa chhataa mehh. U r alsoo humann yrr, plzz sunloo naaa.. plizzzz 😭😭😭😭🙏🏻. Nahii hogaa kuch bchu agrr hogaa toh toh neh hu naa hmesha ke lie sth. Plizzzz manjaaaooo schh mehh nahi rha jaraaa apkee binn, mat bnoo mere liye coldddd.. yrrrr at lastt i love uu bht jyadaa, prr ab meh khud apki terms pe rhena chahta ki we r friendss.. joo bhane bnaloo merse dur jane ke lie ab, pr meri vi jidd hai mai ni jaane dungaa, plizzz manyaa matt krrr jiddd once a timee comee backk yrrr plizzz 😭😭😭🥹😞😭😭😭😭😭😭😭😭😭😭😭😭" plzz azooo</div>
+
+      <div class="letter-signoff">
+        From ur akiiii, panner ka parantha, bhondu, uncle ..
+      </div>
+
+      <!-- REPLY BOX & YES/NO CHOICE -->
+      <section class="reply-box">
+        <h3>manuuu plizzz ajooo or whts ur thought plizz btadoo ywlllll 😭😭😭😭</h3>
+
+        <textarea id="her-reply-text" rows="5" placeholder="Jo bhi dil mein hai yahan likh do manya..."></textarea>
+
+        <p class="decision-prompt">att lastt manyaa pliz ajoo vapisi, yes or no?</p>
+        <div class="decision-buttons">
+          <button type="button" class="choice-btn" id="btn-yes" onclick="selectDecision('YES')">Yes &#10084;</button>
+          <button type="button" class="choice-btn" id="btn-no" onclick="selectDecision('NO')">No</button>
+        </div>
+
+        <button type="button" class="submit-btn" id="send-reply-btn" onclick="submitHerResponse()">
+          Send Reply to Akiiii
+        </button>
+        <p id="status-msg"></p>
+      </section>
+    </article>
+  </main>
+
   <script src="js/config.js"></script>
-  <script src="js/app.js"></script>
+  <script>
+    // ==========================================
+    // CONFIGURATION (Add your Formspree & WhatsApp)
+    // ==========================================
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID"; // Paste your Formspree Gmail endpoint here
+    const YOUR_WHATSAPP_NUMBER = "91XXXXXXXXXX"; // Your 10-digit number with 91 (e.g. 919876543210)
+
+    // ==========================================
+    // 1. 14 SHATTERING CHAPTERS ANIMATION
+    // ==========================================
+    const romans = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV"];
+    const grid = document.getElementById("chapters-grid");
+    const introStage = document.getElementById("intro-stage");
+    const mainWrap = document.getElementById("main-letter-wrap");
+    const skipBtn = document.getElementById("skip-intro-btn");
+    let introFinished = false;
+
+    romans.forEach((num) => {
+      const card = document.createElement("div");
+      card.className = "shard-card";
+      // Random scatter trajectory when breaking
+      const tx = (Math.random() - 0.5) * 520;
+      const ty = (Math.random() - 0.3) * 520;
+      const rot = (Math.random() - 0.5) * 90;
+      card.style.setProperty("--tx", `${tx}px`);
+      card.style.setProperty("--ty", `${ty}px`);
+      card.style.setProperty("--rot", `${rot}deg`);
+      card.innerHTML = `<span class="ch-name">Chapter ${num}</span><span class="wax-dot"></span>`;
+      grid.appendChild(card);
+    });
+
+    function revealMainLetter() {
+      if (introFinished) return;
+      introFinished = true;
+      introStage.classList.add("hidden");
+      mainWrap.classList.add("visible");
+    }
+
+    skipBtn.addEventListener("click", revealMainLetter);
+
+    // Sequence: Show 14 chapters -> Crack -> Shatter apart -> Reveal Letter
+    setTimeout(() => {
+      if (introFinished) return;
+      document.getElementById("intro-caption").textContent = "Breaking every seal for you...";
+      const cards = document.querySelectorAll(".shard-card");
+      cards.forEach((c, idx) => {
+        setTimeout(() => c.classList.add("cracked"), idx * 55);
+      });
+
+      setTimeout(() => {
+        if (introFinished) return;
+        cards.forEach((c, idx) => {
+          setTimeout(() => c.classList.add("shattered"), idx * 45);
+        });
+        setTimeout(revealMainLetter, 1300);
+      }, 1150);
+    }, 1200);
+
+    // ==========================================
+    // 2. YES / NO CHOICE & SUPABASE + GMAIL + WHATSAPP
+    // ==========================================
+    let chosenDecision = "";
+
+    function selectDecision(choice) {
+      chosenDecision = choice;
+      document.getElementById("btn-yes").classList.toggle("selected-yes", choice === "YES");
+      document.getElementById("btn-no").classList.toggle("selected-no", choice === "NO");
+    }
+
+    async function submitHerResponse() {
+      const messageText = document.getElementById("her-reply-text").value.trim();
+      const statusEl = document.getElementById("status-msg");
+      const btn = document.getElementById("send-reply-btn");
+
+      if (!chosenDecision) {
+        statusEl.textContent = "Please select Yes or No first 🙏🏻";
+        return;
+      }
+
+      btn.disabled = true;
+      statusEl.textContent = "Sending your reply...";
+
+      // 1. Save to Supabase
+      try {
+        await db.rpc("submit_reconciliation_reply", {
+          p_message: messageText,
+          p_decision: chosenDecision
+        });
+      } catch (err) {
+        console.error("Supabase save error:", err);
+      }
+
+      // 2. Send to your Gmail via Formspree
+      if (FORMSPREE_ENDPOINT && !FORMSPREE_ENDPOINT.includes("YOUR_FORM_ID")) {
+        try {
+          await fetch(FORMSPREE_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              subject: `Manya Replied: ${chosenDecision}`,
+              decision: chosenDecision,
+              message: messageText || "(No text written)"
+            })
+          });
+        } catch (err) {
+          console.error("Email send error:", err);
+        }
+      }
+
+      statusEl.textContent = "Saved! Opening WhatsApp to send directly to Akiiii...";
+
+      // 3. Open WhatsApp with her exact answer pre-filled to your number
+      const waText = encodeURIComponent(
+        `Decision: ${chosenDecision}\n\nManya's reply:\n${messageText || "(No message written)"}`
+      );
+      setTimeout(() => {
+        window.location.href = `https://wa.me/${YOUR_WHATSAPP_NUMBER}?text=${waText}`;
+      }, 700);
+    }
+  </script>
 </body>
 </html>
