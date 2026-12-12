@@ -16,7 +16,7 @@
       --ink-primary: #261810;
       --ink-faded: #5e493a;
       --accent-wax: #7a1c24;
-      --accent-gold: #9e7334;
+      --accent-gold: #b07d32;
     }
 
     * {
@@ -26,9 +26,9 @@
     }
 
     body {
-      background-color: #1f1712;
+      background-color: #1a120e;
       background-image:
-        radial-gradient(circle at 50% 15%, rgba(68, 49, 36, 0.55), rgba(20, 14, 10, 0.96)),
+        radial-gradient(circle at 50% 15%, rgba(68, 49, 36, 0.55), rgba(18, 12, 9, 0.97)),
         repeating-linear-gradient(0deg, rgba(196, 165, 118, 0.03) 0px, rgba(196, 165, 118, 0.03) 1px, transparent 1px, transparent 28px);
       color: var(--ink-primary);
       font-family: 'EB Garamond', Georgia, serif;
@@ -36,19 +36,19 @@
       overflow-x: hidden;
     }
 
-    /* --- INTRO OVERLAY: 14 SHATTERING CHAPTERS --- */
+    /* --- FULLSCREEN STORY & SHATTERING STAGE --- */
     #intro-stage {
       position: fixed;
       inset: 0;
       z-index: 1000;
-      background: radial-gradient(circle at center, #2b1f18 0%, #140e0a 100%);
+      background: radial-gradient(circle at center, #2b1f18 0%, #120c08 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 1.5rem;
-      overflow: hidden;
-      transition: opacity 0.9s ease, visibility 0.9s ease;
+      overflow-y: auto;
+      transition: opacity 0.85s ease, visibility 0.85s ease;
     }
 
     #intro-stage.hidden {
@@ -59,40 +59,47 @@
 
     #skip-intro-btn {
       position: fixed;
-      top: 1.2rem;
-      right: 1.2rem;
-      z-index: 1010;
-      background: rgba(246, 236, 213, 0.12);
-      border: 1px solid rgba(203, 179, 137, 0.4);
-      color: #e8d8b9;
-      padding: 0.45rem 1rem;
+      top: 1.1rem;
+      right: 1.1rem;
+      z-index: 1020;
+      background: rgba(246, 236, 213, 0.14);
+      border: 1px solid rgba(203, 179, 137, 0.45);
+      color: #f0e1c4;
+      padding: 0.42rem 0.95rem;
       border-radius: 20px;
       font-family: 'EB Garamond', serif;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(5px);
       transition: background 0.2s, transform 0.2s;
     }
 
     #skip-intro-btn:hover {
-      background: rgba(246, 236, 213, 0.24);
+      background: rgba(246, 236, 213, 0.26);
       transform: scale(1.03);
+    }
+
+    /* Phase 1: 14 Chapters Grid */
+    #chapters-phase {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      transition: opacity 0.6s ease;
     }
 
     .intro-caption {
       font-family: 'Caveat', cursive;
-      font-size: 1.55rem;
-      color: #d9c39e;
-      margin-bottom: 1.4rem;
+      font-size: 1.6rem;
+      color: #e3cea8;
+      margin-bottom: 1.3rem;
       text-align: center;
-      letter-spacing: 0.4px;
-      transition: opacity 0.6s ease;
     }
 
     .chapters-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(135px, 210px));
-      gap: 0.75rem;
+      gap: 0.7rem;
       max-width: 460px;
       width: 100%;
     }
@@ -101,14 +108,14 @@
       position: relative;
       background: var(--parchment-light);
       border: 1px solid var(--parchment-edge);
-      padding: 0.75rem 0.9rem;
+      padding: 0.72rem 0.9rem;
       border-radius: 3px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       box-shadow: inset 0 0 18px rgba(156, 122, 74, 0.25), 0 6px 16px rgba(0, 0, 0, 0.45);
       transform-origin: center center;
-      transition: transform 1.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.2s ease, filter 1s ease;
+      transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.1s ease, filter 0.9s ease;
     }
 
     .shard-card span.ch-name {
@@ -119,37 +126,28 @@
     }
 
     .shard-card span.wax-dot {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #9e2731, #5c1016);
       display: inline-block;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
     }
 
-    /* Crack line across each card before breaking */
     .shard-card::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(125deg, transparent 47%, rgba(43, 29, 20, 0.75) 49%, rgba(122, 28, 36, 0.6) 51%, transparent 53%);
+      background: linear-gradient(125deg, transparent 47%, rgba(43, 29, 20, 0.78) 49%, rgba(122, 28, 36, 0.65) 51%, transparent 53%);
       opacity: 0;
-      transition: opacity 0.35s ease;
-      pointer-events: none;
+      transition: opacity 0.3s ease;
     }
 
-    .shard-card.cracked::after {
-      opacity: 1;
-    }
-
-    .shard-card.cracked {
-      animation: shakeShard 0.35s ease-in-out;
-    }
-
+    .shard-card.cracked::after { opacity: 1; }
+    .shard-card.cracked { animation: shakeShard 0.32s ease-in-out; }
     .shard-card.shattered {
       opacity: 0;
       filter: blur(3px);
-      transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.72);
+      transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.7);
     }
 
     @keyframes shakeShard {
@@ -158,14 +156,114 @@
       75% { transform: translateX(4px) rotate(1.5deg); }
     }
 
-    /* --- MAIN LETTER CONTAINER --- */
+    /* Phase 2: Timeline Memory Slides */
+    #timeline-phase {
+      display: none;
+      max-width: 560px;
+      width: 100%;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .story-slide {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .story-slide.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .story-date-badge {
+      display: inline-block;
+      font-family: 'Caveat', cursive;
+      font-size: 1.65rem;
+      color: #f3c87a;
+      border-bottom: 1px dashed rgba(243, 200, 122, 0.45);
+      padding-bottom: 0.2rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .story-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.55rem;
+      line-height: 1.55;
+      color: #f7eedc;
+      margin-bottom: 1.2rem;
+    }
+
+    .story-subnote {
+      font-style: italic;
+      font-size: 1.08rem;
+      color: #cbb894;
+      margin-bottom: 1rem;
+    }
+
+    /* Polaroid Cards inside Story */
+    .story-polaroids {
+      display: flex;
+      justify-content: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      margin: 1rem auto 1.2rem;
+    }
+
+    .mini-polaroid {
+      background: #fdfbf7;
+      padding: 8px 8px 22px;
+      border-radius: 2px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      width: 145px;
+      transform: rotate(var(--tilt, -2deg));
+      transition: transform 0.3s ease;
+    }
+
+    .mini-polaroid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      border: 1px solid #e6dec8;
+    }
+
+    .mini-polaroid span {
+      display: block;
+      font-family: 'Caveat', cursive;
+      font-size: 1.05rem;
+      color: #3d2c20;
+      margin-top: 5px;
+    }
+
+    .story-progress {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 1.4rem;
+    }
+
+    .progress-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(247, 238, 220, 0.25);
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .progress-dot.active {
+      background: #f3c87a;
+      transform: scale(1.3);
+    }
+
+    /* --- MAIN LETTER VIEW --- */
     #main-letter-wrap {
       max-width: 690px;
       margin: 0 auto;
-      padding: 2.2rem 1rem 5rem;
+      padding: 2rem 1rem 5rem;
       opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 1s ease, transform 1s ease;
+      transform: translateY(20px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
     }
 
     #main-letter-wrap.visible {
@@ -185,7 +283,7 @@
           transparent 31px,
           rgba(125, 96, 58, 0.14) 32px
         );
-      padding: 2.6rem 1.8rem 2.6rem;
+      padding: 2.3rem 1.7rem 2.6rem;
       border-radius: 3px;
       border: 1px solid #bfa478;
       box-shadow:
@@ -200,28 +298,62 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
       border-bottom: 1px solid rgba(122, 92, 56, 0.35);
-      padding-bottom: 0.75rem;
+      padding-bottom: 0.8rem;
       margin-bottom: 1.6rem;
       color: var(--ink-faded);
       font-style: italic;
       font-size: 0.95rem;
     }
 
+    .watch-again-btn {
+      background: rgba(122, 28, 36, 0.1);
+      border: 1px solid rgba(122, 28, 36, 0.38);
+      color: var(--accent-wax);
+      padding: 0.28rem 0.85rem;
+      border-radius: 20px;
+      font-family: 'EB Garamond', serif;
+      font-size: 0.9rem;
+      font-style: normal;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .watch-again-btn:hover {
+      background: rgba(122, 28, 36, 0.18);
+      transform: scale(1.03);
+    }
+
     .letter-text {
       font-size: 1.15rem;
-      line-height: 1.9;
+      line-height: 1.92;
       color: var(--ink-primary);
       white-space: pre-wrap;
       word-wrap: break-word;
     }
 
+    /* Highlighted Nicknames inside the Letter */
+    .pet-name {
+      color: var(--accent-wax);
+      font-weight: 600;
+      background: linear-gradient(transparent 62%, rgba(212, 162, 76, 0.34) 62%);
+      padding: 0 3px;
+      border-radius: 2px;
+    }
+
     .letter-signoff {
       margin-top: 1.8rem;
       font-family: 'Caveat', cursive;
-      font-size: 1.55rem;
+      font-size: 1.6rem;
       color: var(--accent-wax);
-      line-height: 1.4;
+      line-height: 1.45;
+    }
+
+    .letter-signoff .pet-name {
+      background: linear-gradient(transparent 65%, rgba(212, 162, 76, 0.38) 65%);
+      font-weight: 700;
     }
 
     /* --- REPLY & YES/NO BOX --- */
@@ -331,27 +463,36 @@
 </head>
 <body>
 
-  <!-- 14 SHATTERING CHAPTERS INTRO -->
-  <div id="intro-stage">
+  <!-- FULLSCREEN INTRO: 14 SHATTERING CHAPTERS + OUR TIMELINE STORY -->
+  <div id="intro-stage" style="display:none;">
     <button id="skip-intro-btn" type="button">Skip intro &rarr;</button>
-    <p class="intro-caption" id="intro-caption">The 14 chapters we never finished...</p>
-    <div class="chapters-grid" id="chapters-grid"></div>
+
+    <!-- Phase 1: 14 Chapters Breaking Apart -->
+    <div id="chapters-phase">
+      <p class="intro-caption" id="intro-caption">The 14 chapters before everything changed...</p>
+      <div class="chapters-grid" id="chapters-grid"></div>
+    </div>
+
+    <!-- Phase 2: Our Journey Timeline -->
+    <div id="timeline-phase">
+      <div id="story-slide-container" class="story-slide"></div>
+      <div id="story-progress" class="story-progress"></div>
+    </div>
   </div>
 
   <!-- MAIN LETTER VIEW -->
   <main id="main-letter-wrap">
     <article class="letter-sheet">
       <div class="letter-header">
-        <span>For Manya</span>
-        <span>From the heart</span>
+        <span>For Manya &bull; 12 December</span>
+        <button id="watch-again-btn" class="watch-again-btn" type="button">
+          &#8635; Watch Our Story Again
+        </button>
       </div>
 
-      <div class="letter-text">heyyy manya, manuu, Butter chicken,bchaaa, jaaaan.
-Sunoooo yawrr mersee ni horaaa controll plizz smjhooo meri baaat yawr, meri mnalo ek baar apne aaap koo, pliz ek baaar change krlo . Krlo naw, yawrr itna kehh rhaa hu itss something mean to meee.. schh meehh bchaw , i mm missing u more thann anything . Ahmm yawr nahi soo paraa sarr ghum rhaa apki yadon mehh, its like manjnu yrrr. Wht u wnt to do yrrr, nahi jane dunga meh, mene phele hi bola th agr khi jaoge tohh mehni kar paunga tolerate.. mehh bhott bhot bhott bhot bhott bhot bhott bhot bhott bhot bhott bhot bhott bhot bhott bhot bhott jyadaaaa hiiii pyaaaar krtaaa huuu.. mehh rhene ke lieee tyaarr hu apkee sangg friendd bankke. Niii ayegi yad kisiki, jab tk mere sth rhe hoo kuch glt hone diaa hh, jitna dataan hu usse jyada pyaar hi kiaaa. Apki koi galtii niii haii manya, naa parents kiii, naa merii. Baaat sai hui ghr pe apki ki haan nahi hai age ye bilkul vi. 12th kee baad Krna johh vi hoo, meh vi yei kheta hu yei krnaa chyiye ..  I support your brothr , mmy , papa sahi decision liaaa. Buttt aaap dost bhi toh reh sktee, yrr old chijon ki kyaa guilt hogii, sab achi hi thii agr hogii dono sun ke rooinge, jaise kal roii thh, mm its like khushi ke asun ki yar kitne bdiya pal guzare hainn. Meraaa matt socho merko kuchnii huaa, mehh bas naraaj hu kyonki, aaap durr jaaree is lie naraaaj hu, bhott jyadaa break hu manya. Achhaa lgraa ky break huaa? , at leasst friendship rkhloo 😭😭😭😭.. plizz merii baaat smjhooo naaaa. Ummm do uk chlo bhulne ki tru vi krlo but raat ko meh 1hr soya hu andd usme vi sapnaa btata hu meh, yawr sapna aiss th ki we r in same ttn, and sab kdhe hh , and u and i supported each other from farr, butt jaise hi mene dekha mehh aape chla ayaa apse haath milaya, andd huggg, schh meh bchuu itnaa intense th ki jaise hi hug kia dono rona chalu krdie, kyonki yawr ye hate ky rona ni hai, ye jo love nikl rha na abhi vi, thodi si vi caree hh jo voo hai or uska rona hh, or ye meh kabhi khtm ni krna chahta, literally apne kan meh bola th oii matt jaao naa, mene kha th meh khaa jaraa, fir aapne merko chodaa hii ni schh meh, hug se .. dekho saaf btaauu meh ni dusro ki trh ki hasna khelna chlu krduu brk hua , dusri dundhna chalu krduu. Naahh merko aap hi chyiyee basss uuu .... Nhiii hogaa control plizz aaap bhii matt kro, plizz beside ur promise thts on meee, and krte hai naa baaatt, hnesha ke lie, nahi krunga kabhi preshan . Ache dost rhenge, ek dusre ko tease krenge jaise kal krree thh, bhttt hi lucky days the manya orr aage bhi krdoo naaa. Nahi janaa chahta kahii mehh nahii janaaa chhataa mehh. U r alsoo humann yrr, plzz sunloo naaa.. plizzzz 😭😭😭😭🙏🏻. Nahii hogaa kuch bchu agrr hogaa toh toh neh hu naa hmesha ke lie sth. Plizzzz manjaaaooo schh mehh nahi rha jaraaa apkee binn, mat bnoo mere liye coldddd.. yrrrr at lastt i love uu bht jyadaa, prr ab meh khud apki terms pe rhena chahta ki we r friendss.. joo bhane bnaloo merse dur jane ke lie ab, pr meri vi jidd hai mai ni jaane dungaa, plizzz manyaa matt krrr jiddd once a timee comee backk yrrr plizzz 😭😭😭🥹😞😭😭😭😭😭😭😭😭😭😭😭😭" plzz azooo</div>
+      <div id="letter-body" class="letter-text"></div>
 
-      <div class="letter-signoff">
-        From ur akiiii, panner ka parantha, bhondu, uncle ..
-      </div>
+      <div id="letter-signoff" class="letter-signoff"></div>
 
       <!-- REPLY BOX & YES/NO CHOICE -->
       <section class="reply-box">
@@ -376,64 +517,271 @@ Sunoooo yawrr mersee ni horaaa controll plizz smjhooo meri baaat yawr, meri mnal
   <script src="js/config.js"></script>
   <script>
     // ==========================================
-    // CONFIGURATION (Add your Formspree & WhatsApp)
+    // CONFIGURATION (Update your Formspree & WhatsApp)
     // ==========================================
-    const FORMSPREE_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID"; // Paste your Formspree Gmail endpoint here
-    const YOUR_WHATSAPP_NUMBER = "918287411294"; // Your 10-digit number with 91 (e.g. 919876543210)
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+    const YOUR_WHATSAPP_NUMBER = "918287411294";
 
     // ==========================================
-    // 1. 14 SHATTERING CHAPTERS ANIMATION
+    // 1. RENDER LETTER WITH HIGHLIGHTED PET NAMES
     // ==========================================
-    const romans = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV"];
-    const grid = document.getElementById("chapters-grid");
+    const rawLetter = `heyyy manya, manuu, Butter chicken,bchaaa, jaaaan.
+Sunoooo yawrr mersee ni horaaa controll plizz smjhooo meri baaat yawr, meri mnalo ek baar apne aaap koo, pliz ek baaar change krlo . Krlo naw, yawrr itna kehh rhaa hu itss something mean to meee.. schh meehh bchaw , i mm missing u more thann anything . Ahmm yawr nahi soo paraa sarr ghum rhaa apki yadon mehh, its like manjnu yrrr. Wht u wnt to do yrrr, nahi jane dunga meh, mene phele hi bola th agr khi jaoge tohh mehni kar paunga tolerate.. mehh bhott bhot bhott bhot bhott bhot bhott bhot bhott bhot bhott bhot bhott bhot bhott bhot bhott jyadaaaa hiiii pyaaaar krtaaa huuu.. mehh rhene ke lieee tyaarr hu apkee sangg friendd bankke. Niii ayegi yad kisiki, jab tk mere sth rhe hoo kuch glt hone diaa hh, jitna dataan hu usse jyada pyaar hi kiaaa. Apki koi galtii niii haii manya, naa parents kiii, naa merii. Baaat sai hui ghr pe apki ki haan nahi hai age ye bilkul vi. 12th kee baad Krna johh vi hoo, meh vi yei kheta hu yei krnaa chyiye ..  I support your brothr , mmy , papa sahi decision liaaa. Buttt aaap dost bhi toh reh sktee, yrr old chijon ki kyaa guilt hogii, sab achi hi thii agr hogii dono sun ke rooinge, jaise kal roii thh, mm its like khushi ke asun ki yar kitne bdiya pal guzare hainn. Meraaa matt socho merko kuchnii huaa, mehh bas naraaj hu kyonki, aaap durr jaaree is lie naraaaj hu, bhott jyadaa break hu manya. Achhaa lgraa ky break huaa? , at leasst friendship rkhloo 😭😭😭😭.. plizz merii baaat smjhooo naaaa. Ummm do uk chlo bhulne ki tru vi krlo but raat ko meh 1hr soya hu andd usme vi sapnaa btata hu meh, yawr sapna aiss th ki we r in same ttn, and sab kdhe hh , and u and i supported each other from farr, butt jaise hi mene dekha mehh aape chla ayaa apse haath milaya, andd huggg, schh meh bchuu itnaa intense th ki jaise hi hug kia dono rona chalu krdie, kyonki yawr ye hate ky rona ni hai, ye jo love nikl rha na abhi vi, thodi si vi caree hh jo voo hai or uska rona hh, or ye meh kabhi khtm ni krna chahta, literally apne kan meh bola th oii matt jaao naa, mene kha th meh khaa jaraa, fir aapne merko chodaa hii ni schh meh, hug se .. dekho saaf btaauu meh ni dusro ki trh ki hasna khelna chlu krduu brk hua , dusri dundhna chalu krduu. Naahh merko aap hi chyiyee basss uuu .... Nhiii hogaa control plizz aaap bhii matt kro, plizz beside ur promise thts on meee, and krte hai naa baaatt, hnesha ke lie, nahi krunga kabhi preshan . Ache dost rhenge, ek dusre ko tease krenge jaise kal krree thh, bhttt hi lucky days the manya orr aage bhi krdoo naaa. Nahi janaa chahta kahii mehh nahii janaaa chhataa mehh. U r alsoo humann yrr, plzz sunloo naaa.. plizzzz 😭😭😭😭🙏🏻. Nahii hogaa kuch bchu agrr hogaa toh toh neh hu naa hmesha ke lie sth. Plizzzz manjaaaooo schh mehh nahi rha jaraaa apkee binn, mat bnoo mere liye coldddd.. yrrrr at lastt i love uu bht jyadaa, prr ab meh khud apki terms pe rhena chahta ki we r friendss.. joo bhane bnaloo merse dur jane ke lie ab, pr meri vi jidd hai mai ni jaane dungaa, plizzz manyaa matt krrr jiddd once a timee comee backk yrrr plizzz 😭😭😭🥹😞😭😭😭😭😭😭😭😭😭😭😭😭" plzz azooo`;
+
+    const rawSignoff = `From ur akiiii, panner ka parantha, bhondu, uncle ..`;
+
+    function highlightNames(text) {
+      const escaped = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      const pattern = /\b(manya+|manuu+|Butter chicken|bchaaa|bchaw|bchuu|bchu|jaaaan|akiiii|panner ka parantha|bhondu|uncle)\b/gi;
+      return escaped.replace(pattern, '<span class="pet-name">$1</span>');
+    }
+
+    document.getElementById("letter-body").innerHTML = highlightNames(rawLetter);
+    document.getElementById("letter-signoff").innerHTML = highlightNames(rawSignoff);
+
+    // ==========================================
+    // 2. TIMELINE SLIDES DATA
+    // ==========================================
+    const timelineSlides = [
+      {
+        date: "27 June",
+        text: "27 June — we met… and I still remember that 28 June story 🥹",
+        sub: "Where everything quietly began.",
+        photos: [{ src: "manyaa.png", cap: "27 June 🥹", tilt: "-2deg" }],
+        duration: 4200
+      },
+      {
+        date: "5 September",
+        text: "5 Sep — we scattered a little bit…",
+        sub: "Distance came in for a while, before we started talking a little bit again.",
+        photos: [],
+        duration: 3300
+      },
+      {
+        date: "25 October & 28 October Night",
+        text: "25 Oct we met again — the turning point in my life. And 28 Oct night… the best day of my life, when we became one.",
+        sub: "The night my whole world changed for the better.",
+        photos: [],
+        duration: 4200
+      },
+      {
+        date: "8 November • Diwali",
+        text: "8 Nov Diwali — my first sight of you.",
+        sub: "We did so many things together, just genuinely happy with each other.",
+        photos: [],
+        duration: 3500
+      },
+      {
+        date: "30 November",
+        text: "30 Nov — our first meet with endless talks.",
+        sub: "The happiest day in my life.",
+        photos: [],
+        duration: 3400
+      },
+      {
+        date: "4 December",
+        text: "4 Dec — our 2nd meet, and nothing about it was miserable…",
+        sub: "Our first hug, first hand hold, and even a beautiful letter for you.",
+        photos: [
+          { src: "manyaa1.png", cap: "4 Dec — First hug", tilt: "-3deg" },
+          { src: "manyaa2.png", cap: "4 Dec — Forever memory", tilt: "2.5deg" }
+        ],
+        duration: 4800
+      },
+      {
+        date: "8 December Midnight",
+        text: "After this everything went so good… until 8 Dec midnight, the baddest day.",
+        sub: "Even then, we settled… at last we are going to shatter, yet holding onto one last hope.",
+        photos: [],
+        duration: 4000
+      },
+      {
+        date: "12 December • Today",
+        text: "12 Dec — I am on my knees. Please do not steal my world, plizzz 🥹🙏🏻",
+        sub: "Every memory of us is right here…",
+        photos: [
+          { src: "manyaa.png", cap: "27 June", tilt: "-3deg" },
+          { src: "manyaa1.png", cap: "4 Dec", tilt: "1.5deg" },
+          { src: "manyaa2.png", cap: "My World", tilt: "3deg" }
+        ],
+        duration: 5000
+      }
+    ];
+
+    // ==========================================
+    // 3. SHATTERING 14 CHAPTERS + STORY ENGINE
+    // ==========================================
     const introStage = document.getElementById("intro-stage");
+    const chaptersPhase = document.getElementById("chapters-phase");
+    const timelinePhase = document.getElementById("timeline-phase");
+    const slideContainer = document.getElementById("story-slide-container");
+    const progressContainer = document.getElementById("story-progress");
     const mainWrap = document.getElementById("main-letter-wrap");
     const skipBtn = document.getElementById("skip-intro-btn");
-    let introFinished = false;
 
-    romans.forEach((num) => {
-      const card = document.createElement("div");
-      card.className = "shard-card";
-      // Random scatter trajectory when breaking
-      const tx = (Math.random() - 0.5) * 520;
-      const ty = (Math.random() - 0.3) * 520;
-      const rot = (Math.random() - 0.5) * 90;
-      card.style.setProperty("--tx", `${tx}px`);
-      card.style.setProperty("--ty", `${ty}px`);
-      card.style.setProperty("--rot", `${rot}deg`);
-      card.innerHTML = `<span class="ch-name">Chapter ${num}</span><span class="wax-dot"></span>`;
-      grid.appendChild(card);
-    });
+    let storyRunId = 0;
+    let activeTimers = [];
 
-    function revealMainLetter() {
-      if (introFinished) return;
-      introFinished = true;
+    function clearAllStoryTimers() {
+      activeTimers.forEach(t => clearTimeout(t));
+      activeTimers = [];
+    }
+
+    function buildChapterShards() {
+      const romans = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV"];
+      const grid = document.getElementById("chapters-grid");
+      grid.innerHTML = "";
+      romans.forEach((num) => {
+        const card = document.createElement("div");
+        card.className = "shard-card";
+        const tx = (Math.random() - 0.5) * 520;
+        const ty = (Math.random() - 0.3) * 520;
+        const rot = (Math.random() - 0.5) * 90;
+        card.style.setProperty("--tx", `${tx}px`);
+        card.style.setProperty("--ty", `${ty}px`);
+        card.style.setProperty("--rot", `${rot}deg`);
+        card.innerHTML = `<span class="ch-name">Chapter ${num}</span><span class="wax-dot"></span>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function finishStoryAndOpenLetter() {
+      storyRunId++;
+      clearAllStoryTimers();
+      localStorage.setItem("manya_story_watched_v1", "true");
       introStage.classList.add("hidden");
+      setTimeout(() => {
+        introStage.style.display = "none";
+      }, 850);
       mainWrap.classList.add("visible");
     }
 
-    skipBtn.addEventListener("click", revealMainLetter);
+    function playTimelineSlides(runId) {
+      if (runId !== storyRunId) return;
+      chaptersPhase.style.display = "none";
+      timelinePhase.style.display = "block";
 
-    // Sequence: Show 14 chapters -> Crack -> Shatter apart -> Reveal Letter
-    setTimeout(() => {
-      if (introFinished) return;
-      document.getElementById("intro-caption").textContent = "Breaking every seal for you...";
-      const cards = document.querySelectorAll(".shard-card");
-      cards.forEach((c, idx) => {
-        setTimeout(() => c.classList.add("cracked"), idx * 55);
+      progressContainer.innerHTML = timelineSlides
+        .map((_, idx) => `<span class="progress-dot" id="pdot-${idx}"></span>`)
+        .join("");
+
+      let index = 0;
+
+      function showNextSlide() {
+        if (runId !== storyRunId) return;
+        if (index >= timelineSlides.length) {
+          finishStoryAndOpenLetter();
+          return;
+        }
+
+        const slide = timelineSlides[index];
+        document.querySelectorAll(".progress-dot").forEach((d, i) => {
+          d.classList.toggle("active", i === index);
+        });
+
+        slideContainer.classList.remove("active");
+
+        const t1 = setTimeout(() => {
+          if (runId !== storyRunId) return;
+          const photosHTML = slide.photos.length
+            ? `<div class="story-polaroids">${slide.photos
+                .map(
+                  p => `
+                  <div class="mini-polaroid" style="--tilt:${p.tilt};">
+                    <img src="${p.src}" alt="${p.cap}" />
+                    <span>${p.cap}</span>
+                  </div>`
+                )
+                .join("")}</div>`
+            : "";
+
+          slideContainer.innerHTML = `
+            <div class="story-date-badge">${slide.date}</div>
+            <p class="story-text">${slide.text}</p>
+            ${photosHTML}
+            <p class="story-subnote">${slide.sub}</p>
+          `;
+          slideContainer.classList.add("active");
+
+          const t2 = setTimeout(() => {
+            index++;
+            showNextSlide();
+          }, slide.duration);
+          activeTimers.push(t2);
+        }, 300);
+        activeTimers.push(t1);
+      }
+
+      showNextSlide();
+    }
+
+    function startFullStoryAnimation() {
+      storyRunId++;
+      const currentRun = storyRunId;
+      clearAllStoryTimers();
+
+      mainWrap.classList.remove("visible");
+      chaptersPhase.style.display = "flex";
+      chaptersPhase.style.opacity = "1";
+      timelinePhase.style.display = "none";
+      document.getElementById("intro-caption").textContent = "The 14 chapters before everything changed...";
+
+      buildChapterShards();
+      introStage.style.display = "flex";
+      requestAnimationFrame(() => {
+        introStage.classList.remove("hidden");
       });
 
-      setTimeout(() => {
-        if (introFinished) return;
+      // Step 1: Crack the 14 chapters
+      const t1 = setTimeout(() => {
+        if (currentRun !== storyRunId) return;
+        document.getElementById("intro-caption").textContent = "Breaking every chapter apart...";
+        const cards = document.querySelectorAll(".shard-card");
         cards.forEach((c, idx) => {
-          setTimeout(() => c.classList.add("shattered"), idx * 45);
+          const tc = setTimeout(() => c.classList.add("cracked"), idx * 45);
+          activeTimers.push(tc);
         });
-        setTimeout(revealMainLetter, 1300);
-      }, 1150);
-    }, 1200);
+
+        // Step 2: Shatter chapters away
+        const t2 = setTimeout(() => {
+          if (currentRun !== storyRunId) return;
+          cards.forEach((c, idx) => {
+            const ts = setTimeout(() => c.classList.add("shattered"), idx * 40);
+            activeTimers.push(ts);
+          });
+
+          // Step 3: Start our timeline slides
+          const t3 = setTimeout(() => {
+            playTimelineSlides(currentRun);
+          }, 1250);
+          activeTimers.push(t3);
+        }, 1050);
+        activeTimers.push(t2);
+      }, 1100);
+      activeTimers.push(t1);
+    }
+
+    skipBtn.addEventListener("click", finishStoryAndOpenLetter);
+    document.getElementById("watch-again-btn").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      startFullStoryAnimation();
+    });
+
+    // Auto-play on first visit; open directly on repeat visits with "Watch Again" button
+    (function initPage() {
+      const alreadyWatched = localStorage.getItem("manya_story_watched_v1") === "true";
+      if (!alreadyWatched) {
+        startFullStoryAnimation();
+      } else {
+        mainWrap.classList.add("visible");
+      }
+    })();
 
     // ==========================================
-    // 2. YES / NO CHOICE & SUPABASE + GMAIL + WHATSAPP
+    // 4. YES / NO CHOICE & SUPABASE + GMAIL + WHATSAPP
     // ==========================================
     let chosenDecision = "";
 
@@ -456,7 +804,6 @@ Sunoooo yawrr mersee ni horaaa controll plizz smjhooo meri baaat yawr, meri mnal
       btn.disabled = true;
       statusEl.textContent = "Sending your reply...";
 
-      // 1. Save to Supabase
       try {
         await db.rpc("submit_reconciliation_reply", {
           p_message: messageText,
@@ -466,7 +813,6 @@ Sunoooo yawrr mersee ni horaaa controll plizz smjhooo meri baaat yawr, meri mnal
         console.error("Supabase save error:", err);
       }
 
-      // 2. Send to your Gmail via Formspree
       if (FORMSPREE_ENDPOINT && !FORMSPREE_ENDPOINT.includes("YOUR_FORM_ID")) {
         try {
           await fetch(FORMSPREE_ENDPOINT, {
@@ -485,7 +831,6 @@ Sunoooo yawrr mersee ni horaaa controll plizz smjhooo meri baaat yawr, meri mnal
 
       statusEl.textContent = "Saved! Opening WhatsApp to send directly to Akiiii...";
 
-      // 3. Open WhatsApp with her exact answer pre-filled to your number
       const waText = encodeURIComponent(
         `Decision: ${chosenDecision}\n\nManya's reply:\n${messageText || "(No message written)"}`
       );
