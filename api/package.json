@@ -1,7 +1,0 @@
-{
-  "name": "pari-and-aksh",
-  "type": "module",
-  "dependencies": {
-    "@supabase/supabase-js": "^2.45.0"
-  }
-}
