@@ -4,7 +4,7 @@
              radial-gradient(circle at 50% 85%, #f5d8e2 0%, transparent 50%),
              #fbf6f2;
   --glass: rgba(255, 255, 255, 0.58);
-  --glass-strong: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.80);
   --glass-border: rgba(255, 255, 255, 0.72);
   --accent: #8c2f45;
   --accent-grad: linear-gradient(135deg, #9d354d, #742236);
@@ -14,13 +14,20 @@
   --shadow: 0 10px 30px rgba(116, 34, 54, 0.08);
 }
 
+/* Soft rose-pink accent shift when Pari is signed in */
+[data-profile="Pari"] {
+  --accent: #b83b68;
+  --accent-grad: linear-gradient(135deg, #d65583, #a62b58);
+  --accent-soft: rgba(184, 59, 104, 0.12);
+}
+
 [data-theme="night"] {
   --bg-grad: radial-gradient(circle at 15% 20%, #3d1826 0%, transparent 45%),
              radial-gradient(circle at 85% 15%, #2b1830 0%, transparent 42%),
              radial-gradient(circle at 50% 85%, #381522 0%, transparent 50%),
              #140a0e;
   --glass: rgba(34, 17, 24, 0.62);
-  --glass-strong: rgba(45, 22, 31, 0.82);
+  --glass-strong: rgba(45, 22, 31, 0.84);
   --glass-border: rgba(255, 210, 220, 0.14);
   --accent: #f0a4b4;
   --accent-grad: linear-gradient(135deg, #f0a4b4, #d4798e);
@@ -286,25 +293,60 @@ body {
   font-weight: 500;
 }
 
-/* ---- MOOD TRACKER (GLASS + CLEAN) ---- */
+/* ---- MOOD TRACKER (GLASS + COLORED + NO RAW HTML BOXES) ---- */
 .mood-row { display: flex; justify-content: space-around; align-items: center; text-align: center; }
 .mood-row p { margin-top: 5px; font-weight: 600; font-size: 0.95rem; }
 .divider { width: 1px; height: 36px; background: var(--glass-border); }
 
+.mood-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* Covers both custom text input AND <select> if still in index.html */
+.mood-card input[type="text"],
+.mood-card select,
+#my-mood-input,
+#my-mood-select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1.5px solid var(--glass-border);
+  background: var(--glass-strong);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding: 11px 14px;
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mood-card input[type="text"]:focus,
+.mood-card select:focus,
+#my-mood-input:focus,
+#my-mood-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 .emoji-chips {
   display: flex;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 4px;
   flex-wrap: wrap;
 }
 .emoji-chip {
   border: 1px solid var(--glass-border);
-  background: var(--glass-strong);
+  background: var(--accent-soft);
   border-radius: 12px;
-  padding: 6px 10px;
-  font-size: 1rem;
+  padding: 6px 11px;
+  font-size: 1.05rem;
   cursor: pointer;
-  transition: transform 0.12s ease;
+  transition: transform 0.12s ease, background 0.2s ease;
 }
 .emoji-chip:active { transform: scale(0.88); }
 
@@ -312,39 +354,45 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 6px;
   background: var(--glass-strong);
-  border: 1px solid var(--glass-border);
+  border: 1.5px solid var(--glass-border);
   border-radius: 14px;
-  padding: 6px 12px;
+  padding: 2px 12px 2px 4px;
 }
-.mood-input-row input {
+.mood-input-row input,
+.mood-input-row #my-mood-input {
   flex: 1;
-  border: none;
-  background: transparent;
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.92rem;
-  outline: none;
-  padding: 6px 0;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 9px 10px;
 }
+
 #mood-char-count {
   font-size: 0.76rem;
-  color: var(--muted);
-  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-weight: 600;
+  white-space: nowrap;
 }
+
 #save-mood-btn {
-  margin-top: 10px;
+  margin-top: 6px;
   width: 100%;
-  padding: 10px;
+  padding: 11px;
   border-radius: 14px;
   border: none;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--accent-grad);
+  color: #fff;
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   cursor: pointer;
+  box-shadow: 0 5px 14px rgba(140, 47, 69, 0.2);
 }
+[data-theme="night"] #save-mood-btn { color: #180c10; }
 
 /* ---- QUICK GRID ---- */
 .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -425,7 +473,7 @@ body {
   border-radius: 16px;
   margin-top: 10px;
 }
-.item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.item-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
 .item-meta { font-size: 0.78rem; color: var(--muted); }
 .edited-tag { font-style: italic; opacity: 0.75; margin-left: 6px; font-size: 0.72rem; }
 .edit-btn {
@@ -437,6 +485,7 @@ body {
   padding: 4px 10px;
   border-radius: 99px;
   cursor: pointer;
+  flex-shrink: 0;
 }
 .item-title { font-size: 1.08rem; font-weight: 600; color: var(--accent); }
 .item-body { font-size: 0.92rem; margin-top: 6px; line-height: 1.5; white-space: pre-wrap; }

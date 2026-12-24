@@ -81,16 +81,23 @@ function playFlowerTransition(callback) {
   setTimeout(() => overlay.classList.add('hidden'), 2100);
 }
 
-// ---- SHOW APP WITH INSTANT CACHE ----
+// ---- SHOW APP WITH PROFILE-AWARE INTERFACE ----
+function applyProfileUI() {
+  document.documentElement.setAttribute('data-profile', currentUser);
+  const drawerUser = document.getElementById('drawer-user-name');
+  if (drawerUser) drawerUser.textContent = currentUser;
+  const moodInput = document.getElementById('my-mood-input');
+  if (moodInput) moodInput.placeholder = `Update ${currentUser}'s mood...`;
+  updateGiftTabLabels();
+}
+
 function showApp() {
   playFlowerTransition(() => {
     lockScreen.classList.remove('active');
     userScreen.classList.remove('active');
     appShell.classList.remove('hidden');
-    document.getElementById('drawer-user-name').textContent = currentUser;
-    updateGiftTabLabels();
+    applyProfileUI();
 
-    // Load cached data instantly to eliminate perceived delay
     const cached = localStorage.getItem('pa_cache_' + currentUser);
     if (cached) {
       try { renderDashboard(JSON.parse(cached), false); } catch {}
@@ -177,9 +184,11 @@ document.getElementById('tab-received').addEventListener('click', () => {
   renderGifts();
 });
 
-// ---- CUSTOM MOOD (25 CHAR LIMIT + EMOJI CHIPS) ----
+// ---- CUSTOM MOOD (25 CHAR LIMIT + EMOJI CHIPS + DROPDOWN FALLBACK) ----
 const moodInput = document.getElementById('my-mood-input');
+const moodSelect = document.getElementById('my-mood-select');
 const moodCount = document.getElementById('mood-char-count');
+
 if (moodInput && moodCount) {
   moodInput.addEventListener('input', () => {
     moodCount.textContent = `${moodInput.value.length}/25`;
@@ -190,18 +199,20 @@ document.querySelectorAll('.emoji-chip').forEach(chip => {
     if (!moodInput) return;
     if ((moodInput.value + chip.textContent).length <= 25) {
       moodInput.value += chip.textContent;
-      moodCount.textContent = `${moodInput.value.length}/25`;
+      if (moodCount) moodCount.textContent = `${moodInput.value.length}/25`;
     }
   });
 });
 document.getElementById('save-mood-btn').addEventListener('click', async () => {
-  const mood = (moodInput ? moodInput.value : '').trim().slice(0, 25);
+  const raw = moodInput ? moodInput.value : (moodSelect ? moodSelect.value : '');
+  const mood = raw.trim().slice(0, 25);
   if (!mood) return;
-  // Instant optimistic UI update
   if (currentUser === 'Aksh') document.getElementById('mood-aksh').textContent = mood;
   if (currentUser === 'Pari') document.getElementById('mood-pari').textContent = mood;
-  moodInput.value = '';
-  moodCount.textContent = '0/25';
+  if (moodInput) {
+    moodInput.value = '';
+    if (moodCount) moodCount.textContent = '0/25';
+  }
   showToast('Mood updated!');
   await apiCall('save_mood', 'POST', { user: currentUser, mood });
 });
@@ -222,26 +233,36 @@ function renderDashboard(data, checkMissModal) {
   document.getElementById('stat-letters').textContent = `${allLetters.length} letters`;
   document.getElementById('stat-gifts').textContent = `${allGifts.length} gifts`;
 
-  document.getElementById('moments-list').innerHTML = allMoments.map(m => `
-    <div class="card item-card">
+  // Moments: ONLY show Edit button if added_by matches currentUser (profile-aware!)
+  document.getElementById('moments-list').innerHTML = allMoments.map(m => {
+    const canEdit = m.added_by === currentUser;
+    return `
+    <div class="card item-card" id="moment-card-${m.id}">
       <div class="item-header">
         <div class="item-meta">${m.moment_date}${m.moment_time ? ' · ' + m.moment_time : ''} · by ${m.added_by}${m.is_edited ? '<span class="edited-tag">edited</span>' : ''}</div>
+        ${canEdit ? `<button class="edit-btn" onclick="openEditMoment(${m.id})">Edit</button>` : ''}
       </div>
       <div class="item-title">${m.title}</div>
       ${m.description ? `<p class="item-body">${m.description}</p>` : ''}
       ${m.image_url ? `<img src="${m.image_url}" alt="${m.title}" />` : ''}
-    </div>
-  `).join('') || '<p class="hint">No moments yet.</p>';
+    </div>`;
+  }).join('') || '<p class="hint">No moments yet.</p>';
 
-  document.getElementById('letters-list').innerHTML = allLetters.map(l => `
-    <div class="card item-card">
+  // Letters: ONLY show Edit button if sender matches currentUser (profile-aware!)
+  document.getElementById('letters-list').innerHTML = allLetters.map(l => {
+    const canEdit = l.sender === currentUser;
+    return `
+    <div class="card item-card" id="letter-card-${l.id}">
       ${l.open_when_tag ? `<span class="tag-pill">${l.open_when_tag}</span>` : ''}
-      <div class="item-meta">From ${l.sender} · ${l.letter_date || ''}${l.is_edited ? '<span class="edited-tag">edited</span>' : ''}</div>
+      <div class="item-header">
+        <div class="item-meta">From ${l.sender} · ${l.letter_date || ''}${l.is_edited ? '<span class="edited-tag">edited</span>' : ''}</div>
+        ${canEdit ? `<button class="edit-btn" onclick="openEditLetter(${l.id})">Edit</button>` : ''}
+      </div>
       <div class="item-title">${l.title}</div>
       <p class="item-body letter-body">${l.content}</p>
       ${l.image_url ? `<img src="${l.image_url}" alt="${l.title}" />` : ''}
-    </div>
-  `).join('') || '<p class="hint">No letters yet.</p>';
+    </div>`;
+  }).join('') || '<p class="hint">No letters yet.</p>';
 
   renderGifts();
 
@@ -250,7 +271,6 @@ function renderDashboard(data, checkMissModal) {
     if (s.user_name === 'Pari') document.getElementById('mood-pari').textContent = s.mood;
   });
 
-  // FIX: strictly check sender !== currentUser on client side too
   if (checkMissModal) {
     const unread = (data.unreadMiss || []).filter(e => e.receiver === currentUser && e.sender !== currentUser);
     if (unread.length > 0) {
@@ -262,6 +282,33 @@ function renderDashboard(data, checkMissModal) {
     }
   }
 }
+
+// ---- INLINE EDIT HANDLERS (PROFILE-SCOPED) ----
+window.openEditMoment = function(id) {
+  const m = allMoments.find(x => x.id === id);
+  if (!m || m.added_by !== currentUser) return;
+  const newTitle = prompt('Edit moment title:', m.title);
+  if (newTitle === null) return;
+  const newDesc = prompt('Edit description:', m.description || '');
+  if (newDesc === null) return;
+  apiCall('edit_moment', 'POST', { id, title: newTitle.trim(), description: newDesc.trim() }).then(() => {
+    showToast('Moment updated!');
+    loadAllData();
+  });
+};
+
+window.openEditLetter = function(id) {
+  const l = allLetters.find(x => x.id === id);
+  if (!l || l.sender !== currentUser) return;
+  const newTitle = prompt('Edit letter title:', l.title);
+  if (newTitle === null) return;
+  const newContent = prompt('Edit letter message:', l.content);
+  if (newContent === null) return;
+  apiCall('edit_letter', 'POST', { id, title: newTitle.trim(), content: newContent.trim() }).then(() => {
+    showToast('Letter updated!');
+    loadAllData();
+  });
+};
 
 function renderGifts() {
   const filtered = allGifts.filter(g => giftTab === 'given' ? g.given_by === currentUser : g.received_by === currentUser);
