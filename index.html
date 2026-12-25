@@ -1,19 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="day">
+<html lang="en" data-theme="morning">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pari & Aksh</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>pari &amp; aksh</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Dancing+Script:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Dancing+Script:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
+  <!-- LIVING 3D FLOWER MEADOW BACKGROUND -->
+  <div id="meadow-bg" aria-hidden="true"></div>
+  <div class="bg-scrim" aria-hidden="true"></div>
+
   <!-- SCREEN 1: PASSCODE LOCK -->
   <section id="lock-screen" class="screen active">
-    <div class="lock-card">
+    <div class="glass-card lock-card">
       <p class="subtitle">For my favorite person</p>
       <h1 class="serif-italic">Enter our secret code</h1>
       <p class="hint">Hint: The time we became official</p>
@@ -27,7 +32,7 @@
 
   <!-- SCREEN 2: USER SELECTOR -->
   <section id="user-screen" class="screen">
-    <div class="lock-card">
+    <div class="glass-card lock-card">
       <h1 class="serif-italic">Who's opening this?</h1>
       <p class="subtitle">Choose your profile</p>
       <div class="user-choice-grid">
@@ -43,34 +48,24 @@
     </div>
   </section>
 
-  <!-- BLOOMING FLOWER TRANSITION OVERLAY -->
-  <div id="flower-overlay" class="flower-overlay hidden">
-    <div class="flower-bloom">
-      <div class="petal p1"></div>
-      <div class="petal p2"></div>
-      <div class="petal p3"></div>
-      <div class="petal p4"></div>
-      <div class="petal p5"></div>
-      <div class="petal p6"></div>
-      <div class="flower-center"></div>
-    </div>
-  </div>
-
   <!-- MAIN APP -->
   <div id="app" class="app-shell hidden">
     <!-- TOP BAR -->
-    <header class="topbar">
+    <header class="topbar glass-surface">
       <button id="menu-btn" class="icon-btn" aria-label="Open menu">☰</button>
       <h1 class="brand">♡ pari &amp; aksh</h1>
-      <button id="theme-btn" class="icon-btn" aria-label="Toggle theme">🌙</button>
+      <button id="sky-toggle-btn" class="sky-pill" aria-label="Switch sky mood" title="Cycle Auto / Morning / Golden / Night">
+        <span id="sky-icon">☀️</span>
+        <span id="sky-label">Auto</span>
+      </button>
     </header>
 
-    <!-- SIDE DRAWER MENU -->
+    <!-- SIDE DRAWER -->
     <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
-    <nav id="drawer" class="drawer">
+    <nav id="drawer" class="drawer glass-strong">
       <div class="drawer-header">
         <p class="drawer-user">Signed in as <strong id="drawer-user-name">Aksh</strong></p>
-        <button id="drawer-close" class="icon-btn">✕</button>
+        <button id="drawer-close" class="icon-btn" aria-label="Close menu">✕</button>
       </div>
       <ul class="drawer-links">
         <li><button class="nav-link active" data-view="home">🏠 Home</button></li>
@@ -89,7 +84,36 @@
     <main class="content">
       <!-- HOME VIEW -->
       <section id="view-home" class="view active">
-        <div class="card timer-card">
+
+        <!-- SNAPCHAT-STYLE PRESENCE CHARACTERS -->
+        <div class="glass-card presence-card">
+          <div class="presence-pair">
+            <div class="avatar-slot" id="slot-aksh">
+              <div class="thought-bubble" id="bubble-aksh">Missing you ❤️</div>
+              <div class="avatar-ring" id="ring-aksh">
+                <div class="avatar-face">🖤</div>
+                <span class="online-dot" id="dot-aksh"></span>
+              </div>
+              <strong>Aksh</strong>
+              <small id="seen-aksh">Offline</small>
+            </div>
+
+            <div class="presence-heart" id="both-here-heart">💕</div>
+
+            <div class="avatar-slot" id="slot-pari">
+              <div class="thought-bubble" id="bubble-pari">Happy ✨</div>
+              <div class="avatar-ring" id="ring-pari">
+                <div class="avatar-face">🌸</div>
+                <span class="online-dot" id="dot-pari"></span>
+              </div>
+              <strong>Pari</strong>
+              <small id="seen-pari">Offline</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- TIMER CARD (DEC 24, 2026 · 01:38 AM) -->
+        <div class="glass-card timer-card">
           <p class="label">Together for</p>
           <div class="timer-grid">
             <div><span id="t-days">0</span><small>Days</small></div>
@@ -97,10 +121,12 @@
             <div><span id="t-mins">0</span><small>Minutes</small></div>
             <div><span id="t-secs">0</span><small>Seconds</small></div>
           </div>
-          <p class="caption">Since Dec 24, 2026 · 01:28 AM</p>
+          <div id="timer-detail" class="timer-detail">Loading...</div>
+          <p class="caption">Since Dec 24, 2026 · 01:38 AM</p>
         </div>
 
-        <div class="card mood-card">
+        <!-- CUSTOM MOOD TRACKER (25 CHAR LIMIT) -->
+        <div class="glass-card mood-card">
           <div class="mood-row">
             <div>
               <small class="label">Aksh's mood</small>
@@ -112,38 +138,47 @@
               <p id="mood-pari">Happy ✨</p>
             </div>
           </div>
-          <div class="mood-actions">
-            <select id="my-mood-select">
-              <option value="Missing you ❤️">Missing you ❤️</option>
-              <option value="Happy ✨">Happy ✨</option>
-              <option value="Thinking of you 💭">Thinking of you 💭</option>
-              <option value="Sleepy 😴">Sleepy 😴</option>
-              <option value="Busy studying 📚">Busy studying 📚</option>
-            </select>
-            <button id="save-mood-btn" class="small-btn">Update</button>
+          <div class="emoji-chips">
+            <button type="button" class="emoji-chip">❤️</button>
+            <button type="button" class="emoji-chip">✨</button>
+            <button type="button" class="emoji-chip">🥺</button>
+            <button type="button" class="emoji-chip">💭</button>
+            <button type="button" class="emoji-chip">😴</button>
           </div>
+          <div class="mood-input-row">
+            <input id="my-mood-input" type="text" maxlength="25" placeholder="Type your mood..." autocomplete="off" />
+            <span id="mood-char-count">0/25</span>
+          </div>
+          <button id="save-mood-btn" class="primary-btn" style="margin-top:10px;">Update Mood</button>
         </div>
 
+        <!-- POLAROID GALLERY (UNDER MOOD, ABOVE NAV CARDS) -->
+        <div class="polaroid-section">
+          <div class="section-header" style="margin-bottom:8px;">
+            <span class="label">Polaroid Roll</span>
+            <small class="hint" style="margin:0;">Tap to open</small>
+          </div>
+          <div id="polaroid-strip" class="polaroid-strip"></div>
+        </div>
+
+        <!-- QUICK NAV GRID (NO PASSCODE CARD) -->
         <div class="quick-grid">
-          <button class="quick-card" data-view="moments">
+          <button class="glass-card quick-card" data-view="moments">
             <span class="q-icon">📸</span>
             <strong>Our Moments</strong>
             <small id="stat-moments">0 memories</small>
           </button>
-          <button class="quick-card" data-view="letters">
+          <button class="glass-card quick-card" data-view="letters">
             <span class="q-icon">💌</span>
             <strong>Love Letters</strong>
             <small id="stat-letters">0 letters</small>
           </button>
-          <button class="quick-card" data-view="gifts">
+          <button class="glass-card quick-card quick-wide" data-view="gifts">
             <span class="q-icon">🎁</span>
-            <strong>Gifts Tracker</strong>
-            <small id="stat-gifts">0 gifts</small>
-          </button>
-          <button class="quick-card" data-view="settings">
-            <span class="q-icon">🔐</span>
-            <strong>Passcode</strong>
-            <small>Manage app</small>
+            <div>
+              <strong>Gifts Tracker</strong>
+              <small id="stat-gifts">0 gifts</small>
+            </div>
           </button>
         </div>
       </section>
@@ -152,21 +187,9 @@
       <section id="view-moments" class="view">
         <div class="section-header">
           <h2 class="serif-italic">Our Moments</h2>
-          <button id="toggle-moment-form" class="small-btn">+ Add</button>
+          <button id="open-add-moment" class="small-btn">+ Add</button>
         </div>
-
-        <form id="moment-form" class="card form-card hidden">
-          <input id="m-title" type="text" placeholder="Moment title" required />
-          <textarea id="m-desc" rows="2" placeholder="Write what happened..."></textarea>
-          <div class="form-row">
-            <input id="m-date" type="date" required />
-            <input id="m-time" type="text" placeholder="Time (e.g. Morning)" />
-          </div>
-          <input id="m-image" type="url" placeholder="Optional photo URL (https://...)" />
-          <button type="submit" class="primary-btn">Save Moment</button>
-        </form>
-
-        <div id="moments-list" class="timeline-list"></div>
+        <div id="moments-list" class="stack-list"></div>
       </section>
 
       <!-- LETTERS VIEW -->
@@ -175,14 +198,12 @@
           <h2 class="serif-italic">Love Letters</h2>
           <button id="toggle-letter-form" class="small-btn">+ Write</button>
         </div>
-
-        <form id="letter-form" class="card form-card hidden">
+        <form id="letter-form" class="glass-card form-card hidden">
           <input id="l-title" type="text" placeholder="Letter title" required />
           <input id="l-tag" type="text" placeholder="Optional tag (e.g. Open when you miss me)" />
           <textarea id="l-content" rows="4" placeholder="Write your heart out..." required></textarea>
           <button type="submit" class="primary-btn">Send Letter</button>
         </form>
-
         <div id="letters-list" class="stack-list"></div>
       </section>
 
@@ -190,39 +211,28 @@
       <section id="view-gifts" class="view">
         <div class="section-header">
           <h2 class="serif-italic">Gifts Tracker</h2>
-          <button id="toggle-gift-form" class="small-btn">+ Add</button>
+          <button id="open-add-gift" class="small-btn">+ Add</button>
         </div>
-
         <div class="tabs">
           <button id="tab-given" class="tab-btn active">What I gave</button>
           <button id="tab-received" class="tab-btn">What I received</button>
         </div>
-
-        <form id="gift-form" class="card form-card hidden">
-          <input id="g-name" type="text" placeholder="Gift name" required />
-          <input id="g-occasion" type="text" placeholder="Occasion (e.g. First Date)" />
-          <input id="g-date" type="date" required />
-          <input id="g-image" type="url" placeholder="Optional photo URL (https://...)" />
-          <textarea id="g-notes" rows="2" placeholder="Notes about this gift..."></textarea>
-          <button type="submit" class="primary-btn">Save Gift</button>
-        </form>
-
         <div id="gifts-list" class="stack-list"></div>
       </section>
 
       <!-- SETTINGS VIEW -->
       <section id="view-settings" class="view">
-        <h2 class="serif-italic">Settings</h2>
-        <form id="passcode-form" class="card form-card">
-          <p class="label">Change Secret Passcode</p>
-          <input id="new-passcode" type="text" inputmode="numeric" maxlength="6" placeholder="New passcode (e.g. 2412)" required />
+        <h2 class="serif-italic" style="margin-bottom:14px;">Settings</h2>
+        <form id="passcode-form" class="glass-card form-card">
+          <p class="label" style="margin-bottom:8px;">Change Secret Passcode</p>
+          <input id="new-passcode" type="text" inputmode="numeric" maxlength="6" placeholder="New passcode (e.g. 0138)" required />
           <button type="submit" class="primary-btn">Update Passcode</button>
           <p id="passcode-msg" class="hint"></p>
         </form>
       </section>
     </main>
 
-    <!-- FLOATING "I MISS YOU" SPAM BUTTON (UP TO 299) -->
+    <!-- 999-TAP EVOLVING "I MISS YOU" BUTTON -->
     <button id="miss-btn" class="miss-fab" aria-label="I miss you">
       ❤️ <span id="miss-label">I miss you</span>
       <span id="miss-badge" class="miss-badge hidden">0</span>
@@ -230,9 +240,71 @@
     <div id="hearts-layer" class="hearts-layer"></div>
   </div>
 
-  <!-- UNREAD "MISS YOU" POPUP MODAL -->
+  <!-- FULL-SCREEN INTERACTIVE SLIDE VIEWER (MOMENTS & GIFTS + COMMENTS) -->
+  <div id="slide-modal" class="full-modal hidden">
+    <div class="full-modal-card glass-strong">
+      <div class="slide-topbar">
+        <button id="slide-close" class="icon-btn" aria-label="Close">✕</button>
+        <span id="slide-type-pill" class="tag-pill">Moment</span>
+        <div class="slide-actions">
+          <button id="slide-edit-btn" class="small-btn">Edit</button>
+          <button id="slide-delete-btn" class="small-btn danger-btn">Delete</button>
+        </div>
+      </div>
+
+      <div class="slide-scroll">
+        <!-- MULTI-PHOTO POLAROID CAROUSEL -->
+        <div id="slide-carousel" class="carousel-wrap hidden">
+          <div id="carousel-track" class="carousel-track"></div>
+          <div id="carousel-dots" class="carousel-dots"></div>
+        </div>
+
+        <div class="slide-details">
+          <p id="slide-meta" class="item-meta"></p>
+          <h2 id="slide-title" class="serif-italic"></h2>
+          <p id="slide-desc" class="item-body"></p>
+        </div>
+
+        <!-- COMMENTS SECTION (DIFFERENTIATED BY NAME) -->
+        <div class="comments-box">
+          <p class="label" style="margin-bottom:8px;">Comments</p>
+          <div id="comments-list" class="comments-list"></div>
+          <form id="comment-form" class="comment-form">
+            <input id="comment-input" type="text" placeholder="Write a comment..." autocomplete="off" required />
+            <button type="submit" class="small-btn">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT FORM MODAL (MOMENTS & GIFTS WITH MULTI-PHOTO FILE UPLOAD) -->
+  <div id="editor-modal" class="modal-backdrop hidden">
+    <div class="glass-strong modal-card editor-card">
+      <div class="item-header" style="margin-bottom:10px;">
+        <h2 id="editor-title" class="serif-italic" style="margin:0;">Add Moment</h2>
+        <button id="editor-close" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="editor-form" class="form-card">
+        <input id="ed-title" type="text" placeholder="Title" required />
+        <input id="ed-extra" type="text" placeholder="Time or Occasion (optional)" />
+        <input id="ed-date" type="date" required />
+        <textarea id="ed-desc" rows="3" placeholder="Write details..."></textarea>
+
+        <label class="file-label">
+          📷 Add Photos from Gallery / Files
+          <input id="ed-photos-input" type="file" accept="image/*" multiple />
+        </label>
+        <div id="ed-photo-previews" class="preview-grid"></div>
+
+        <button type="submit" class="primary-btn" id="editor-save-btn">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- UNREAD "MISS YOU" MODAL -->
   <div id="miss-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
+    <div class="glass-strong modal-card">
       <div class="modal-heart">💗</div>
       <h2 class="serif-italic" id="miss-modal-title">Someone missed you!</h2>
       <p id="miss-modal-text"></p>
