@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="morning">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>pari &amp; aksh</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#8f2d47" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Dancing+Script:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- LIVING 3D FLOWER MEADOW BACKGROUND -->
+  <div id="meadow-bg" aria-hidden="true"></div>
+  <div class="bg-scrim" aria-hidden="true"></div>
+
+  <!-- SCREEN 1: PASSCODE LOCK -->
+  <section id="lock-screen" class="screen active">
+    <div class="glass-card lock-card">
+      <p class="subtitle">For my favorite person</p>
+      <h1 class="serif-italic">Enter our secret code</h1>
+      <p class="hint">Hint: The time we became official</p>
+      <div class="heart-lock">
+        <input id="passcode-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" />
+      </div>
+      <button id="unlock-btn" class="primary-btn">Unlock</button>
+      <p id="lock-error" class="error-text"></p>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: USER SELECTOR -->
+  <section id="user-screen" class="screen">
+    <div class="glass-card lock-card">
+      <h1 class="serif-italic">Who's opening this?</h1>
+      <p class="subtitle">Choose your profile</p>
+      <div class="user-choice-grid">
+        <button class="user-choice-btn" data-user="Aksh">
+          <span class="emoji">🖤</span>
+          <span>Aksh</span>
+        </button>
+        <button class="user-choice-btn" data-user="Pari">
+          <span class="emoji">🌸</span>
+          <span>Pari</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <div id="app" class="app-shell hidden">
+    <!-- TOP BAR -->
+    <header class="topbar glass-surface">
+      <button id="menu-btn" class="icon-btn" aria-label="Open menu">☰</button>
+      <h1 class="brand">♡ pari &amp; aksh</h1>
+      <button id="sky-toggle-btn" class="sky-pill" aria-label="Switch sky mood" title="Cycle Auto / Morning / Golden / Night">
+        <span id="sky-icon">☀️</span>
+        <span id="sky-label">Auto</span>
+      </button>
+    </header>
+
+    <!-- SIDE DRAWER -->
+    <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+    <nav id="drawer" class="drawer glass-strong">
+      <div class="drawer-header">
+        <p class="drawer-user">Signed in as <strong id="drawer-user-name">Aksh</strong></p>
+        <button id="drawer-close" class="icon-btn" aria-label="Close menu">✕</button>
+      </div>
+      <ul class="drawer-links">
+        <li><button class="nav-link active" data-view="home">🏠 Home</button></li>
+        <li><button class="nav-link" data-view="moments">📸 Our Moments</button></li>
+        <li><button class="nav-link" data-view="letters">💌 Love Letters</button></li>
+        <li><button class="nav-link" data-view="gifts">🎁 Gifts Tracker</button></li>
+        <li><button class="nav-link" data-view="games">🎮 Couples Games</button></li>
+        <li><button class="nav-link" data-view="websites">🌐 Our Websites</button></li>
+        <li><button class="nav-link" data-view="settings">⚙️ Settings</button></li>
+      </ul>
+      <div class="drawer-footer">
+        <button id="switch-user-btn" class="ghost-btn">Switch User</button>
+        <button id="lock-app-btn" class="ghost-btn">Lock App</button>
+      </div>
+    </nav>
+
+    <!-- VIEWS -->
+    <main class="content">
+      <!-- HOME VIEW -->
+      <section id="view-home" class="view active">
+
+        <!-- SNAPCHAT-STYLE PRESENCE CHARACTERS -->
+        <div class="glass-card presence-card">
+          <div class="presence-pair">
+            <div class="avatar-slot" id="slot-aksh">
+              <div class="thought-bubble" id="bubble-aksh">Missing you ❤️</div>
+              <div class="avatar-ring" id="ring-aksh">
+                <div class="avatar-face">🖤</div>
+                <span class="online-dot" id="dot-aksh"></span>
+              </div>
+              <strong>Aksh</strong>
+              <small id="seen-aksh">Offline</small>
+            </div>
+
+            <div class="presence-heart" id="both-here-heart">💕</div>
+
+            <div class="avatar-slot" id="slot-pari">
+              <div class="thought-bubble" id="bubble-pari">Happy ✨</div>
+              <div class="avatar-ring" id="ring-pari">
+                <div class="avatar-face">🌸</div>
+                <span class="online-dot" id="dot-pari"></span>
+              </div>
+              <strong>Pari</strong>
+              <small id="seen-pari">Offline</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- TIMER CARD (DEC 24, 2026 · 01:38 AM) -->
+        <div class="glass-card timer-card">
+          <p class="label">Together for</p>
+          <div class="timer-grid">
+            <div><span id="t-days">0</span><small>Days</small></div>
+            <div><span id="t-hours">0</span><small>Hours</small></div>
+            <div><span id="t-mins">0</span><small>Minutes</small></div>
+            <div><span id="t-secs">0</span><small>Seconds</small></div>
+          </div>
+          <div id="timer-detail" class="timer-detail">Loading...</div>
+          <p class="caption">Since Dec 24, 2026 · 01:38 AM</p>
+        </div>
+
+        <!-- CUSTOM MOOD TRACKER (25 CHAR LIMIT) -->
+        <div class="glass-card mood-card">
+          <div class="mood-row">
+            <div>
+              <small class="label">Aksh's mood</small>
+              <p id="mood-aksh">Missing you ❤️</p>
+            </div>
+            <div class="divider"></div>
+            <div>
+              <small class="label">Pari's mood</small>
+              <p id="mood-pari">Happy ✨</p>
+            </div>
+          </div>
+          <div class="emoji-chips">
+            <button type="button" class="emoji-chip">❤️</button>
+            <button type="button" class="emoji-chip">✨</button>
+            <button type="button" class="emoji-chip">🥺</button>
+            <button type="button" class="emoji-chip">💭</button>
+            <button type="button" class="emoji-chip">😴</button>
+          </div>
+          <div class="mood-input-row">
+            <input id="my-mood-input" type="text" maxlength="25" placeholder="Type your mood..." autocomplete="off" />
+            <span id="mood-char-count">0/25</span>
+          </div>
+          <button id="save-mood-btn" class="primary-btn" style="margin-top:10px;">Update Mood</button>
+        </div>
+
+        <!-- POLAROID GALLERY (UNDER MOOD, ABOVE NAV CARDS) -->
+        <div class="polaroid-section">
+          <div class="section-header" style="margin-bottom:8px;">
+            <span class="label">Polaroid Roll</span>
+            <small class="hint" style="margin:0;">Tap to open</small>
+          </div>
+          <div id="polaroid-strip" class="polaroid-strip"></div>
+        </div>
+
+        <!-- QUICK NAV GRID (NO PASSCODE CARD) -->
+        <div class="quick-grid">
+          <button class="glass-card quick-card" data-view="moments">
+            <span class="q-icon">📸</span>
+            <strong>Our Moments</strong>
+            <small id="stat-moments">0 memories</small>
+          </button>
+          <button class="glass-card quick-card" data-view="letters">
+            <span class="q-icon">💌</span>
+            <strong>Love Letters</strong>
+            <small id="stat-letters">0 letters</small>
+          </button>
+          <button class="glass-card quick-card" data-view="gifts">
+            <span class="q-icon">🎁</span>
+            <strong>Gifts Tracker</strong>
+            <small id="stat-gifts">0 gifts</small>
+          </button>
+          <button class="glass-card quick-card" data-view="games">
+            <span class="q-icon">🎮</span>
+            <strong>Games</strong>
+            <small id="stat-games">Play together</small>
+          </button>
+          <button class="glass-card quick-card quick-wide" data-view="websites">
+            <span class="q-icon">🌐</span>
+            <div>
+              <strong>Our Websites</strong>
+              <small id="stat-websites">0 saved links</small>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- MOMENTS VIEW -->
+      <section id="view-moments" class="view">
+        <div class="section-header">
+          <h2 class="serif-italic">Our Moments</h2>
+          <button id="open-add-moment" class="small-btn">+ Add</button>
+        </div>
+        <div id="moments-list" class="stack-list"></div>
+      </section>
+
+      <!-- LETTERS VIEW -->
+      <section id="view-letters" class="view">
+        <div class="section-header">
+          <h2 class="serif-italic">Love Letters</h2>
+          <button id="toggle-letter-form" class="small-btn">+ Write</button>
+        </div>
+        <form id="letter-form" class="glass-card form-card hidden">
+          <input id="l-title" type="text" placeholder="Letter title" required />
+          <input id="l-tag" type="text" placeholder="Optional tag (e.g. Open when you miss me)" />
+          <textarea id="l-content" rows="4" placeholder="Write your heart out..." required></textarea>
+          <button type="submit" class="primary-btn">Send Letter</button>
+        </form>
+        <div id="letters-list" class="stack-list"></div>
+      </section>
+
+      <!-- GIFTS VIEW -->
+      <section id="view-gifts" class="view">
+        <div class="section-header">
+          <h2 class="serif-italic">Gifts Tracker</h2>
+          <button id="open-add-gift" class="small-btn">+ Add</button>
+        </div>
+        <div class="tabs">
+          <button id="tab-given" class="tab-btn active">What I gave</button>
+          <button id="tab-received" class="tab-btn">What I received</button>
+        </div>
+        <div id="gifts-list" class="stack-list"></div>
+      </section>
+
+      <!-- GAMES HUB VIEW (ALL COUPLES GAMES, NO LUDO BY AKSH) -->
+      <section id="view-games" class="view">
+        <div class="section-header">
+          <h2 class="serif-italic">Couples Games</h2>
+          <span class="tag-pill" id="game-scoreboard">Aksh 0 · Pari 0</span>
+        </div>
+
+        <div class="game-pills" id="game-pills">
+          <button class="game-pill active" data-game="tod">Truth / Dare</button>
+          <button class="game-pill" data-game="tot">This or That</button>
+          <button class="game-pill" data-game="quiz">Quiz Battle</button>
+          <button class="game-pill" data-game="ttal">2 Truths 1 Lie</button>
+          <button class="game-pill" data-game="ttt">Tic-Tac-Toe</button>
+          <button class="game-pill" data-game="c4">Connect 4</button>
+          <button class="game-pill" data-game="word">Secret Word</button>
+          <button class="game-pill" data-game="doodle">Doodle</button>
+        </div>
+
+        <div id="game-panel-tod" class="game-panel active">
+          <div class="glass-card" style="text-align:center;">
+            <p class="label" id="tod-badge">Truth · Cute</p>
+            <h3 id="tod-text" class="serif-italic" style="font-size:1.55rem;margin:14px 0;">Tap draw to get a card!</h3>
+            <div style="display:flex;gap:8px;justify-content:center;">
+              <button class="small-btn" id="tod-draw-truth">Draw Truth</button>
+              <button class="small-btn" id="tod-draw-dare">Draw Dare</button>
+            </div>
+          </div>
+          <form id="tod-add-form" class="glass-card form-card">
+            <p class="label" style="margin-bottom:8px;">Add Custom Card</p>
+            <div class="tabs" style="margin-bottom:8px;">
+              <select id="tod-mode"><option value="truth">Truth</option><option value="dare">Dare</option></select>
+              <select id="tod-deck"><option value="Cute">Cute</option><option value="Deep">Deep</option><option value="Funny">Funny</option></select>
+            </div>
+            <input id="tod-new-text" type="text" placeholder="Write a Truth or Dare..." required />
+            <button type="submit" class="primary-btn">Add to Deck</button>
+          </form>
+        </div>
+
+        <div id="game-panel-tot" class="game-panel hidden">
+          <form id="tot-add-form" class="glass-card form-card">
+            <p class="label" style="margin-bottom:8px;">New This or That</p>
+            <div class="tabs" style="margin-bottom:8px;">
+              <input id="tot-a" type="text" placeholder="Option A" style="margin:0;" required />
+              <input id="tot-b" type="text" placeholder="Option B" style="margin:0;" required />
+            </div>
+            <button type="submit" class="primary-btn">Post Round</button>
+          </form>
+          <div id="tot-list" class="stack-list"></div>
+        </div>
+
+        <div id="game-panel-quiz" class="game-panel hidden">
+          <form id="quiz-add-form" class="glass-card form-card">
+            <p class="label" style="margin-bottom:8px;">Ask About Yourself</p>
+            <input id="qz-q" type="text" placeholder="Question (e.g. My go-to craving?)" required />
+            <input id="qz-opt1" type="text" placeholder="Option 1" required />
+            <input id="qz-opt2" type="text" placeholder="Option 2" required />
+            <input id="qz-opt3" type="text" placeholder="Option 3 (optional)" />
+            <select id="qz-ans" style="margin-bottom:10px;">
+              <option value="0">Correct: Option 1</option>
+              <option value="1">Correct: Option 2</option>
+              <option value="2">Correct: Option 3</option>
+            </select>
+            <button type="submit" class="primary-btn">Post Quiz</button>
+          </form>
+          <div id="quiz-list" class="stack-list"></div>
+        </div>
+
+        <div id="game-panel-ttal" class="game-panel hidden">
+          <form id="ttal-add-form" class="glass-card form-card">
+            <p class="label" style="margin-bottom:8px;">Two Truths &amp; a Lie</p>
+            <input id="ttal-1" type="text" placeholder="Statement 1" required />
+            <input id="ttal-2" type="text" placeholder="Statement 2" required />
+            <input id="ttal-3" type="text" placeholder="Statement 3" required />
+            <select id="ttal-lie" style="margin-bottom:10px;">
+              <option value="0">Which is the lie? #1</option>
+              <option value="1">Which is the lie? #2</option>
+              <option value="2">Which is the lie? #3</option>
+            </select>
+            <button type="submit" class="primary-btn">Post</button>
+          </form>
+          <div id="ttal-list" class="stack-list"></div>
+        </div>
+
+        <div id="game-panel-ttt" class="game-panel hidden">
+          <div class="glass-card" style="text-align:center;">
+            <p class="label" id="ttt-status">Aksh's turn (❤️)</p>
+            <div id="ttt-board" class="ttt-board"></div>
+            <button id="ttt-reset" class="small-btn" style="margin-top:12px;">Reset Board</button>
+          </div>
+        </div>
+
+        <div id="game-panel-c4" class="game-panel hidden">
+          <div class="glass-card" style="text-align:center;">
+            <p class="label" id="c4-status">Aksh's turn (❤️)</p>
+            <div id="c4-board" class="c4-board"></div>
+            <button id="c4-reset" class="small-btn" style="margin-top:12px;">Reset Connect 4</button>
+          </div>
+        </div>
+
+        <div id="game-panel-word" class="game-panel hidden">
+          <form id="word-set-form" class="glass-card form-card">
+            <p class="label" style="margin-bottom:8px;">Set a Secret 5-Letter Word</p>
+            <input id="word-secret" type="text" maxlength="5" minlength="5" placeholder="5 letters (e.g. HEART)" required />
+            <button type="submit" class="primary-btn">Set Secret Word</button>
+          </form>
+          <div id="word-play-area" class="glass-card"></div>
+        </div>
+
+        <div id="game-panel-doodle" class="game-panel hidden">
+          <div class="glass-card" style="text-align:center;">
+            <p class="label" style="margin-bottom:8px;">Draw &amp; Guess</p>
+            <canvas id="doodle-canvas" width="280" height="200" class="doodle-canvas"></canvas>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <input id="doodle-answer" type="text" placeholder="What is it?" style="flex:1;padding:9px;border-radius:12px;border:1px solid var(--glass-border);background:var(--glass-strong);color:var(--text);" />
+              <button id="doodle-clear" type="button" class="small-btn">Clear</button>
+              <button id="doodle-send" type="button" class="small-btn">Post</button>
+            </div>
+          </div>
+          <div id="doodle-list" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- OUR WEBSITES VIEW -->
+      <section id="view-websites" class="view">
+        <div class="section-header">
+          <h2 class="serif-italic">Our Websites</h2>
+          <button id="toggle-website-form" class="small-btn">+ Add Link</button>
+        </div>
+        <form id="website-form" class="glass-card form-card hidden">
+          <input id="w-icon" type="text" maxlength="4" placeholder="Emoji icon (e.g. 💌 or 🌸)" value="🌐" />
+          <input id="w-title" type="text" placeholder="Website title (e.g. Ripple Apology)" required />
+          <input id="w-url" type="url" placeholder="https://..." required />
+          <input id="w-desc" type="text" placeholder="Short caption (optional)" />
+          <button type="submit" class="primary-btn">Save Website</button>
+        </form>
+        <div id="websites-list" class="stack-list"></div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section id="view-settings" class="view">
+        <h2 class="serif-italic" style="margin-bottom:14px;">Settings</h2>
+        <form id="passcode-form" class="glass-card form-card">
+          <p class="label" style="margin-bottom:8px;">Change Secret Passcode</p>
+          <input id="new-passcode" type="text" inputmode="numeric" maxlength="6" placeholder="New passcode (e.g. 0138)" required />
+          <button type="submit" class="primary-btn">Update Passcode</button>
+          <p id="passcode-msg" class="hint"></p>
+        </form>
+      </section>
+    </main>
+
+    <!-- 999-TAP EVOLVING "I MISS YOU" BUTTON -->
+    <button id="miss-btn" class="miss-fab" aria-label="I miss you">
+      ❤️ <span id="miss-label">I miss you</span>
+      <span id="miss-badge" class="miss-badge hidden">0</span>
+    </button>
+    <div id="hearts-layer" class="hearts-layer"></div>
+  </div>
+
+  <!-- FULL-SCREEN INTERACTIVE SLIDE VIEWER -->
+  <div id="slide-modal" class="full-modal hidden">
+    <div class="full-modal-card glass-strong">
+      <div class="slide-topbar">
+        <button id="slide-close" class="icon-btn" aria-label="Close">✕</button>
+        <span id="slide-type-pill" class="tag-pill">Moment</span>
+        <div class="slide-actions">
+          <button id="slide-edit-btn" class="small-btn">Edit</button>
+          <button id="slide-delete-btn" class="small-btn danger-btn">Delete</button>
+        </div>
+      </div>
+      <div class="slide-scroll">
+        <div id="slide-carousel" class="carousel-wrap hidden">
+          <div id="carousel-track" class="carousel-track"></div>
+          <div id="carousel-dots" class="carousel-dots"></div>
+        </div>
+        <div class="slide-details">
+          <p id="slide-meta" class="item-meta"></p>
+          <h2 id="slide-title" class="serif-italic"></h2>
+          <p id="slide-desc" class="item-body"></p>
+        </div>
+        <div class="comments-box">
+          <p class="label" style="margin-bottom:8px;">Comments</p>
+          <div id="comments-list" class="comments-list"></div>
+          <form id="comment-form" class="comment-form">
+            <input id="comment-input" type="text" placeholder="Write a comment..." autocomplete="off" required />
+            <button type="submit" class="small-btn">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT FORM MODAL -->
+  <div id="editor-modal" class="modal-backdrop hidden">
+    <div class="glass-strong modal-card editor-card">
+      <div class="item-header" style="margin-bottom:10px;">
+        <h2 id="editor-title" class="serif-italic" style="margin:0;">Add Moment</h2>
+        <button id="editor-close" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="editor-form" class="form-card">
+        <input id="ed-title" type="text" placeholder="Title" required />
+        <input id="ed-extra" type="text" placeholder="Time or Occasion (optional)" />
+        <input id="ed-date" type="date" required />
+        <textarea id="ed-desc" rows="3" placeholder="Write details..."></textarea>
+        <label class="file-label">
+          📷 Add Photos from Gallery / Files
+          <input id="ed-photos-input" type="file" accept="image/*" multiple />
+        </label>
+        <div id="ed-photo-previews" class="preview-grid"></div>
+        <button type="submit" class="primary-btn" id="editor-save-btn">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- UNREAD "MISS YOU" MODAL -->
+  <div id="miss-modal" class="modal-backdrop hidden">
+    <div class="glass-strong modal-card">
+      <div class="modal-heart">💗</div>
+      <h2 class="serif-italic" id="miss-modal-title">Someone missed you!</h2>
+      <p id="miss-modal-text"></p>
+      <button id="miss-modal-close" class="primary-btn">Send hearts back</button>
+    </div>
+  </div>
+
+  <script src="meadow.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
