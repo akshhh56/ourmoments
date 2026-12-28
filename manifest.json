@@ -1,0 +1,16 @@
+{
+  "name": "pari & aksh — Our Moments",
+  "short_name": "Our Moments",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf6f2",
+  "theme_color": "#8f2d47",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/833/833472.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

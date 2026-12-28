@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>pari &amp; aksh</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#8f2d47" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Dancing+Script:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -72,6 +76,8 @@
         <li><button class="nav-link" data-view="moments">📸 Our Moments</button></li>
         <li><button class="nav-link" data-view="letters">💌 Love Letters</button></li>
         <li><button class="nav-link" data-view="gifts">🎁 Gifts Tracker</button></li>
+        <li><button class="nav-link" data-view="games">🎮 Couples Games</button></li>
+        <li><button class="nav-link" data-view="websites">🌐 Our Websites</button></li>
         <li><button class="nav-link" data-view="settings">⚙️ Settings</button></li>
       </ul>
       <div class="drawer-footer">
@@ -173,11 +179,21 @@
             <strong>Love Letters</strong>
             <small id="stat-letters">0 letters</small>
           </button>
-          <button class="glass-card quick-card quick-wide" data-view="gifts">
+          <button class="glass-card quick-card" data-view="gifts">
             <span class="q-icon">🎁</span>
+            <strong>Gifts Tracker</strong>
+            <small id="stat-gifts">0 gifts</small>
+          </button>
+          <button class="glass-card quick-card" data-view="games">
+            <span class="q-icon">🎮</span>
+            <strong>Games</strong>
+            <small id="stat-games">Play together</small>
+          </button>
+          <button class="glass-card quick-card quick-wide" data-view="websites">
+            <span class="q-icon">🌐</span>
             <div>
-              <strong>Gifts Tracker</strong>
-              <small id="stat-gifts">0 gifts</small>
+              <strong>Our Websites</strong>
+              <small id="stat-websites">0 saved links</small>
             </div>
           </button>
         </div>
@@ -220,6 +236,144 @@
         <div id="gifts-list" class="stack-list"></div>
       </section>
 
+      <!-- GAMES HUB VIEW (ALL COUPLES GAMES, NO LUDO BY AKSH) -->
+      <section id="view-games" class="view">
+        <div class="section-header">
+          <h2 class="serif-italic">Couples Games</h2>
+          <span class="tag-pill" id="game-scoreboard">Aksh 0 · Pari 0</span>
+        </div>
+
+        <div class="game-pills" id="game-pills">
+          <button class="game-pill active" data-game="tod">Truth / Dare</button>
+          <button class="game-pill" data-game="tot">This or That</button>
+          <button class="game-pill" data-game="quiz">Quiz Battle</button>
+          <button class="game-pill" data-game="ttal">2 Truths 1 Lie</button>
+          <button class="game-pill" data-game="ttt">Tic-Tac-Toe</button>
+          <button class="game-pill" data-game="c4">Connect 4</button>
+          <button class="game-pill" data-game="word">Secret Word</button>
+          <button class="game-pill" data-game="doodle">Doodle</button>
+        </div>
+
+        <div id="game-panel-tod" class="game-panel active">
+          <div class="glass-card" style="text-align:center;">
+            <p class="label" id="tod-badge">Truth · Cute</p>
+            <h3 id="tod-text" class="serif-italic" style="font-size:1.55rem;margin:14px 0;">Tap draw to get a card!</h3>
+            <div style="display:flex;gap:8px;justify-content:center;">
+              <button class="small-btn" id="tod-draw-truth">Draw Truth</button>
+              <button class="small-btn" id="tod-draw-dare">Draw Dare</button>
+            </div>
+          </div>
+          <form id="tod-add-form" class="glass-card form-card">
+            <p class="label" style="margin-bottom:8px;">Add Custom Card</p>
+            <div class="tabs" style="margin-bottom:8px;">
+              <select id="tod-mode"><option value="truth">Truth</option><option value="dare">Dare</option></select>
+              <select id="tod-deck"><option value="Cute">Cute</option><option value="Deep">Deep</option><option value="Funny">Funny</option></select>
+            </div>
+            <input id="tod-new-text" type="text" placeholder="Write a Truth or Dare..." required />
+            <button type="submit" class="primary-btn">Add to Deck</button>
+          </form>
+        </div>
+
+        <div id="game-panel-tot" class="game-panel hidden">
+          <form id="tot-add-form" class="glass-card form-card">
+            <p class="label" style="margin-bottom:8px;">New This or That</p>
+            <div class="tabs" style="margin-bottom:8px;">
+              <input id="tot-a" type="text" placeholder="Option A" style="margin:0;" required />
+              <input id="tot-b" type="text" placeholder="Option B" style="margin:0;" required />
+            </div>
+            <button type="submit" class="primary-btn">Post Round</button>
+          </form>
+          <div id="tot-list" class="stack-list"></div>
+        </div>
+
+        <div id="game-panel-quiz" class="game-panel hidden">
+          <form id="quiz-add-form" class="glass-card form-card">
+            <p class="label" style="margin-bottom:8px;">Ask About Yourself</p>
+            <input id="qz-q" type="text" placeholder="Question (e.g. My go-to craving?)" required />
+            <input id="qz-opt1" type="text" placeholder="Option 1" required />
+            <input id="qz-opt2" type="text" placeholder="Option 2" required />
+            <input id="qz-opt3" type="text" placeholder="Option 3 (optional)" />
+            <select id="qz-ans" style="margin-bottom:10px;">
+              <option value="0">Correct: Option 1</option>
+              <option value="1">Correct: Option 2</option>
+              <option value="2">Correct: Option 3</option>
+            </select>
+            <button type="submit" class="primary-btn">Post Quiz</button>
+          </form>
+          <div id="quiz-list" class="stack-list"></div>
+        </div>
+
+        <div id="game-panel-ttal" class="game-panel hidden">
+          <form id="ttal-add-form" class="glass-card form-card">
+            <p class="label" style="margin-bottom:8px;">Two Truths &amp; a Lie</p>
+            <input id="ttal-1" type="text" placeholder="Statement 1" required />
+            <input id="ttal-2" type="text" placeholder="Statement 2" required />
+            <input id="ttal-3" type="text" placeholder="Statement 3" required />
+            <select id="ttal-lie" style="margin-bottom:10px;">
+              <option value="0">Which is the lie? #1</option>
+              <option value="1">Which is the lie? #2</option>
+              <option value="2">Which is the lie? #3</option>
+            </select>
+            <button type="submit" class="primary-btn">Post</button>
+          </form>
+          <div id="ttal-list" class="stack-list"></div>
+        </div>
+
+        <div id="game-panel-ttt" class="game-panel hidden">
+          <div class="glass-card" style="text-align:center;">
+            <p class="label" id="ttt-status">Aksh's turn (❤️)</p>
+            <div id="ttt-board" class="ttt-board"></div>
+            <button id="ttt-reset" class="small-btn" style="margin-top:12px;">Reset Board</button>
+          </div>
+        </div>
+
+        <div id="game-panel-c4" class="game-panel hidden">
+          <div class="glass-card" style="text-align:center;">
+            <p class="label" id="c4-status">Aksh's turn (❤️)</p>
+            <div id="c4-board" class="c4-board"></div>
+            <button id="c4-reset" class="small-btn" style="margin-top:12px;">Reset Connect 4</button>
+          </div>
+        </div>
+
+        <div id="game-panel-word" class="game-panel hidden">
+          <form id="word-set-form" class="glass-card form-card">
+            <p class="label" style="margin-bottom:8px;">Set a Secret 5-Letter Word</p>
+            <input id="word-secret" type="text" maxlength="5" minlength="5" placeholder="5 letters (e.g. HEART)" required />
+            <button type="submit" class="primary-btn">Set Secret Word</button>
+          </form>
+          <div id="word-play-area" class="glass-card"></div>
+        </div>
+
+        <div id="game-panel-doodle" class="game-panel hidden">
+          <div class="glass-card" style="text-align:center;">
+            <p class="label" style="margin-bottom:8px;">Draw &amp; Guess</p>
+            <canvas id="doodle-canvas" width="280" height="200" class="doodle-canvas"></canvas>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <input id="doodle-answer" type="text" placeholder="What is it?" style="flex:1;padding:9px;border-radius:12px;border:1px solid var(--glass-border);background:var(--glass-strong);color:var(--text);" />
+              <button id="doodle-clear" type="button" class="small-btn">Clear</button>
+              <button id="doodle-send" type="button" class="small-btn">Post</button>
+            </div>
+          </div>
+          <div id="doodle-list" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- OUR WEBSITES VIEW -->
+      <section id="view-websites" class="view">
+        <div class="section-header">
+          <h2 class="serif-italic">Our Websites</h2>
+          <button id="toggle-website-form" class="small-btn">+ Add Link</button>
+        </div>
+        <form id="website-form" class="glass-card form-card hidden">
+          <input id="w-icon" type="text" maxlength="4" placeholder="Emoji icon (e.g. 💌 or 🌸)" value="🌐" />
+          <input id="w-title" type="text" placeholder="Website title (e.g. Ripple Apology)" required />
+          <input id="w-url" type="url" placeholder="https://..." required />
+          <input id="w-desc" type="text" placeholder="Short caption (optional)" />
+          <button type="submit" class="primary-btn">Save Website</button>
+        </form>
+        <div id="websites-list" class="stack-list"></div>
+      </section>
+
       <!-- SETTINGS VIEW -->
       <section id="view-settings" class="view">
         <h2 class="serif-italic" style="margin-bottom:14px;">Settings</h2>
@@ -240,7 +394,7 @@
     <div id="hearts-layer" class="hearts-layer"></div>
   </div>
 
-  <!-- FULL-SCREEN INTERACTIVE SLIDE VIEWER (MOMENTS & GIFTS + COMMENTS) -->
+  <!-- FULL-SCREEN INTERACTIVE SLIDE VIEWER -->
   <div id="slide-modal" class="full-modal hidden">
     <div class="full-modal-card glass-strong">
       <div class="slide-topbar">
@@ -251,21 +405,16 @@
           <button id="slide-delete-btn" class="small-btn danger-btn">Delete</button>
         </div>
       </div>
-
       <div class="slide-scroll">
-        <!-- MULTI-PHOTO POLAROID CAROUSEL -->
         <div id="slide-carousel" class="carousel-wrap hidden">
           <div id="carousel-track" class="carousel-track"></div>
           <div id="carousel-dots" class="carousel-dots"></div>
         </div>
-
         <div class="slide-details">
           <p id="slide-meta" class="item-meta"></p>
           <h2 id="slide-title" class="serif-italic"></h2>
           <p id="slide-desc" class="item-body"></p>
         </div>
-
-        <!-- COMMENTS SECTION (DIFFERENTIATED BY NAME) -->
         <div class="comments-box">
           <p class="label" style="margin-bottom:8px;">Comments</p>
           <div id="comments-list" class="comments-list"></div>
@@ -278,7 +427,7 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT FORM MODAL (MOMENTS & GIFTS WITH MULTI-PHOTO FILE UPLOAD) -->
+  <!-- ADD / EDIT FORM MODAL -->
   <div id="editor-modal" class="modal-backdrop hidden">
     <div class="glass-strong modal-card editor-card">
       <div class="item-header" style="margin-bottom:10px;">
@@ -290,13 +439,11 @@
         <input id="ed-extra" type="text" placeholder="Time or Occasion (optional)" />
         <input id="ed-date" type="date" required />
         <textarea id="ed-desc" rows="3" placeholder="Write details..."></textarea>
-
         <label class="file-label">
           📷 Add Photos from Gallery / Files
           <input id="ed-photos-input" type="file" accept="image/*" multiple />
         </label>
         <div id="ed-photo-previews" class="preview-grid"></div>
-
         <button type="submit" class="primary-btn" id="editor-save-btn">Save</button>
       </form>
     </div>
