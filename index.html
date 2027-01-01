@@ -5,40 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Our Moments — Aksh &amp; Pari</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#111013" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-  <!-- CUSTOM BACKGROUND PHOTO LAYER -->
-  <div id="custom-bg-layer" aria-hidden="true"></div>
-  <div id="custom-bg-scrim" aria-hidden="true"></div>
-
-  <!-- PRELOADER (ISOLATED SO IT NEVER GETS STUCK) -->
-  <div id="preloader">
+  <!-- ISOLATED NON-STICKING PRELOADER -->
+  <div id="preloader" aria-live="polite">
     <div class="preload-sub">OUR MOMENTS</div>
-    <div class="preload-title">Aksh &amp; Pari</div>
+    <div class="preload-title">Aksh <span>&amp;</span> Pari</div>
     <div class="preload-bar-wrap"><div class="preload-bar" id="preload-bar"></div></div>
-    <button type="button" id="skip-preload">Skip →</button>
+    <button type="button" id="skip-preload">Skip &rarr;</button>
   </div>
   <script>
     (function () {
-      const el = document.getElementById('preloader');
-      const bar = document.getElementById('preload-bar');
-      const skip = document.getElementById('skip-preload');
-      let done = false;
+      var el = document.getElementById('preloader');
+      var bar = document.getElementById('preload-bar');
+      var skip = document.getElementById('skip-preload');
+      var done = false;
       function closeLoader() {
         if (done || !el) return;
         done = true;
         if (bar) bar.style.width = '100%';
         el.classList.add('fade-down');
-        setTimeout(() => { el.style.display = 'none'; }, 700);
+        setTimeout(function () { el.style.display = 'none'; }, 650);
       }
-      setTimeout(() => { if (bar) bar.style.width = '55%'; }, 180);
-      setTimeout(() => { if (bar) bar.style.width = '100%'; }, 850);
+      setTimeout(function () { if (bar) bar.style.width = '55%'; }, 160);
+      setTimeout(function () { if (bar) bar.style.width = '100%'; }, 820);
       setTimeout(closeLoader, 1250);
       setTimeout(closeLoader, 2400);
       if (skip) {
@@ -48,206 +42,342 @@
     })();
   </script>
 
-  <!-- LOCK SCREEN (SUPABASE /api/db?action=verify) -->
-  <div id="lock-screen">
+  <!-- SYNCED BACKGROUND PHOTO & 2027 SNOW -->
+  <div id="bg-photo" aria-hidden="true"></div>
+  <div id="bg-scrim" aria-hidden="true"></div>
+  <div id="ambient-orbs" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- SQL PASSWORD LOCK SCREEN -->
+  <div id="lock-screen" aria-modal="true" role="dialog">
     <div class="lock-card">
       <div class="eyebrow">Private Space</div>
-      <h2>Aksh &amp; Pari</h2>
-      <p>Enter your passcode to open Our Moments.</p>
-      <input type="password" id="pin-input" class="pin-input" inputmode="numeric" maxlength="10" placeholder="••••" autocomplete="off" />
-      <button type="button" id="unlock-btn" class="btn-primary">Unlock</button>
+      <h2 class="serif">Aksh <span>&amp;</span> Pari</h2>
+      <p>Enter your 4-digit passcode to open Our Moments.</p>
+      <input type="password" id="pin-input" class="pin-input" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" />
+      <button type="button" id="unlock-btn" class="cream-btn full-btn">Unlock</button>
       <div id="lock-error" class="lock-error"></div>
     </div>
   </div>
 
-  <div id="snow-layer" aria-hidden="true"></div>
-
-  <header>
-    <div class="brand">Our Moments</div>
+  <!-- FLOATING TOP PILL HEADER -->
+  <header class="top-pill">
+    <div class="brand serif">Our Moments</div>
     <div class="header-actions">
-      <button type="button" class="pill-btn" id="theme-cycle-btn">❄ 2027</button>
-      <button type="button" class="icon-btn" id="drawer-open-btn" aria-label="Menu">⋮</button>
+      <button type="button" class="pill-mini" id="theme-cycle-btn" title="Theme">&#10052; 2027</button>
+      <button type="button" class="icon-btn" id="drawer-open-btn" aria-label="Menu">&#8942;</button>
     </div>
   </header>
 
+  <!-- RIGHT-SIDE THREE-DOTS DRAWER -->
   <div id="drawer-backdrop"></div>
-  <aside id="drawer">
-    <div class="drawer-label">Profile &amp; Presence</div>
-    <button type="button" class="drawer-btn" id="switch-aksh">Viewing as: Aksh</button>
-    <button type="button" class="drawer-btn" id="switch-pari">Switch to: Pari</button>
-    <div id="presence-summary" class="drawer-meta">Checking status...</div>
+  <aside id="drawer" aria-label="Navigation and Settings">
+    <div class="drawer-head">
+      <div>
+        <div class="eyebrow">Viewing as</div>
+        <div class="serif drawer-name" id="drawer-profile-name">Aksh</div>
+      </div>
+      <button type="button" class="icon-btn" id="drawer-close-btn" aria-label="Close">&times;</button>
+    </div>
 
-    <div class="drawer-label">Navigate</div>
-    <button type="button" class="drawer-btn" data-jump="sec-home">Home &amp; Timer</button>
-    <button type="button" class="drawer-btn" data-jump="sec-moments">Moments</button>
-    <button type="button" class="drawer-btn" data-jump="sec-letters">Letters</button>
-    <button type="button" class="drawer-btn" data-jump="sec-gifts">Gifts</button>
-    <button type="button" class="drawer-btn" data-jump="sec-games">Games</button>
-    <button type="button" class="drawer-btn" data-jump="sec-websites">Our Websites</button>
+    <div class="drawer-label">Profile</div>
+    <div class="drawer-row">
+      <button type="button" class="drawer-btn" id="switch-aksh">Aksh</button>
+      <button type="button" class="drawer-btn" id="switch-pari">Pari</button>
+    </div>
 
-    <div class="drawer-label">Photo Background &amp; Theme</div>
-    <button type="button" class="drawer-btn" id="drawer-theme-btn">Switch Theme (Synced)</button>
-    <label class="drawer-btn upload-label" for="bg-photo-input">Upload BG Photo (Synced)</label>
-    <input type="file" id="bg-photo-input" accept="image/*" class="hidden" />
-    <button type="button" class="drawer-btn" id="clear-bg-photo-btn">Remove BG Photo</button>
-    <div id="bg-sync-status" class="drawer-meta">No custom photo set</div>
+    <div class="drawer-label">Jump to 3D Chapter</div>
+    <button type="button" class="drawer-btn" data-slide="0">Home</button>
+    <button type="button" class="drawer-btn" data-slide="1">Hearts</button>
+    <button type="button" class="drawer-btn" data-slide="2">Memories</button>
+    <button type="button" class="drawer-btn" data-slide="3">Games</button>
+    <button type="button" class="drawer-btn" data-slide="4">Letters</button>
+    <button type="button" class="drawer-btn" data-slide="5">Gifts</button>
+    <button type="button" class="drawer-btn" data-slide="6">Websites</button>
+
+    <div class="drawer-label">Appearance &amp; Sync</div>
+    <button type="button" class="drawer-btn" id="drawer-theme-btn">Theme</button>
+    <button type="button" class="drawer-btn" id="upload-bg-btn">Set Background</button>
+    <input type="file" id="bg-file-input" accept="image/*" hidden />
 
     <div class="drawer-label">Security</div>
-    <button type="button" class="drawer-btn" id="lock-now-btn">Lock Website</button>
+    <button type="button" class="drawer-btn" id="lock-now-btn">Lock</button>
+    
   </aside>
 
+  <!-- SLIM VERTICAL LEFT SCROLL PROGRESS LINE -->
   <div class="scroll-line-track" aria-hidden="true">
     <div class="scroll-line-fill" id="scroll-line-fill"></div>
   </div>
 
-  <main>
-    <!-- 1. HOME, TIMER, MOOD & HEARTS -->
-    <section class="chapter" id="sec-home">
-      <div class="eyebrow">Together Since Dec 24, 2026</div>
-      <h1>Aksh &amp; Pari</h1>
-      <p class="subtitle" id="unread-banner">Syncing with Supabase...</p>
+  <!-- 3D SCROLL-DEPTH SPACETIME STAGE (one card going up, one rising from below) -->
+  <div id="scroll-proxy" aria-hidden="true"></div>
+  <main id="orbit-stage" aria-live="polite">
+
+    <!-- SLIDE 0: HERO & TIMER -->
+    <section class="orbit-slide" data-index="0">
+      <div class="eyebrow">First Day of the Year 2027</div>
+      <h1 class="serif hero-title">Aksh <span>&amp;</span> Pari</h1>
+      <p class="slide-sub">Together since December 24, 2026 &middot; 01:38 AM</p>
+
+      <div class="presence-grid">
+        <div class="presence-card">
+          <div class="avatar">A</div>
+          <div class="presence-meta">
+            <div class="presence-name"><span class="dot online" id="dot-aksh"></span> Aksh</div>
+            <div class="presence-mood" id="mood-aksh">Missing you &#10084;&#65039;</div>
+          </div>
+        </div>
+        <div class="presence-card">
+          <div class="avatar">P</div>
+          <div class="presence-meta">
+            <div class="presence-name"><span class="dot online" id="dot-pari"></span> Pari</div>
+            <div class="presence-mood" id="mood-pari">Happy &#10024;</div>
+          </div>
+        </div>
+      </div>
 
       <div class="timer-grid">
-        <div class="timer-box"><div class="timer-num" id="t-days">0</div><div class="timer-lbl">Days</div></div>
-        <div class="timer-box"><div class="timer-num" id="t-hours">0</div><div class="timer-lbl">Hours</div></div>
-        <div class="timer-box"><div class="timer-num" id="t-mins">0</div><div class="timer-lbl">Mins</div></div>
-        <div class="timer-box"><div class="timer-num" id="t-secs">0</div><div class="timer-lbl">Secs</div></div>
+        <div class="timer-box"><div class="timer-num serif" id="t-days">0</div><div class="timer-lbl">Days</div></div>
+        <div class="timer-box"><div class="timer-num serif" id="t-hours">00</div><div class="timer-lbl">Hours</div></div>
+        <div class="timer-box"><div class="timer-num serif" id="t-mins">00</div><div class="timer-lbl">Mins</div></div>
+        <div class="timer-box"><div class="timer-num serif" id="t-secs">00</div><div class="timer-lbl">Secs</div></div>
       </div>
 
-      <div class="bg-toolbar">
-        <label class="btn-secondary upload-label" for="bg-photo-input-inline">Set BG Photo</label>
-        <input type="file" id="bg-photo-input-inline" accept="image/*" class="hidden" />
-        <button type="button" class="btn-secondary" id="clear-bg-photo-inline">Reset BG</button>
+      <div class="slide-actions">
+        <button type="button" class="cream-btn" id="open-mood-btn">Update Mood</button>
+        <button type="button" class="ghost-btn" id="go-games-btn">Play Games &rarr;</button>
       </div>
+    </section>
 
-      <div class="mood-row">
-        <input type="text" id="mood-input" class="field" maxlength="25" placeholder="Current mood (max 25 chars)..." />
-        <button type="button" id="save-mood-btn" class="btn-secondary">Save Mood</button>
-      </div>
-      <div id="status-cards" class="status-grid"></div>
-
+    <!-- SLIDE 1: HEARTS SENT -->
+    <section class="orbit-slide" data-index="1">
+      <div class="eyebrow">Live Sync</div>
+      <h2 class="serif slide-heading">Hearts Sent</h2>
+      <p class="slide-sub">Every heart we send stays here.</p>
       <div class="heart-stats">
         <div class="stat-card">
-          <strong id="aksh-hearts">0</strong>
+          <strong class="serif" id="aksh-hearts">0</strong>
           <span>From Aksh to Pari</span>
         </div>
         <div class="stat-card">
-          <strong id="pari-hearts">0</strong>
+          <strong class="serif" id="pari-hearts">0</strong>
           <span>From Pari to Aksh</span>
         </div>
       </div>
-      <p id="pending-status" class="pending-status"></p>
-    </section>
-
-    <!-- 2. MOMENTS -->
-    <section class="chapter" id="sec-moments">
-      <div class="section-head">
-        <div>
-          <div class="eyebrow">Memories</div>
-          <h2>Moments</h2>
-        </div>
-        <button type="button" class="btn-small" id="toggle-moment-form">+ Add</button>
+      <div class="ratio-bar">
+        <div class="ratio-a" id="ratio-a" style="width:50%"></div>
+        <div class="ratio-b" id="ratio-b" style="width:50%"></div>
       </div>
-
-      <form id="moment-form" class="card-form hidden">
-        <input type="text" id="m-title" class="field" placeholder="Moment title" required />
-        <input type="date" id="m-date" class="field" required />
-        <input type="time" id="m-time" class="field" />
-        <textarea id="m-desc" class="field" rows="2" placeholder="Description..."></textarea>
-        <input type="file" id="m-photos" class="field" accept="image/*" multiple />
-        <button type="submit" class="btn-primary">Save Moment</button>
-      </form>
-
-      <div id="moments-list" class="stack-list"></div>
+      <p class="pending-status" id="pending-status"></p>
     </section>
 
-    <!-- 3. LETTERS -->
-    <section class="chapter" id="sec-letters">
-      <div class="section-head">
+    <!-- SLIDE 2: MOMENTS GALLERY -->
+    <section class="orbit-slide" data-index="2">
+      <div class="slide-head-row">
         <div>
-          <div class="eyebrow">Open When</div>
-          <h2>Letters</h2>
+          <div class="eyebrow">Together</div>
+          <h2 class="serif slide-heading">Moments</h2>
         </div>
-        <button type="button" class="btn-small" id="toggle-letter-form">+ Write</button>
+        <button type="button" class="ghost-btn sm" id="open-moment-btn">+ Add</button>
       </div>
-
-      <form id="letter-form" class="card-form hidden">
-        <input type="text" id="l-title" class="field" placeholder="Letter title" required />
-        <input type="text" id="l-tag" class="field" placeholder="Open when tag (e.g. missing you)" />
-        <textarea id="l-content" class="field" rows="3" placeholder="Write your letter..." required></textarea>
-        <button type="submit" class="btn-primary">Save Letter</button>
-      </form>
-
-      <div id="letters-list" class="stack-list"></div>
+      <div class="slide-scroll" id="moments-list"></div>
     </section>
 
-    <!-- 4. GIFTS -->
-    <section class="chapter" id="sec-gifts">
-      <div class="section-head">
-        <div>
-          <div class="eyebrow">Keepsakes</div>
-          <h2>Gifts</h2>
-        </div>
-        <button type="button" class="btn-small" id="toggle-gift-form">+ Add</button>
-      </div>
-
-      <form id="gift-form" class="card-form hidden">
-        <input type="text" id="g-name" class="field" placeholder="Gift name" required />
-        <input type="text" id="g-occasion" class="field" placeholder="Occasion" />
-        <input type="date" id="g-date" class="field" required />
-        <textarea id="g-notes" class="field" rows="2" placeholder="Notes..."></textarea>
-        <input type="file" id="g-photos" class="field" accept="image/*" multiple />
-        <button type="submit" class="btn-primary">Save Gift</button>
-      </form>
-
-      <div id="gifts-list" class="stack-list"></div>
-    </section>
-
-    <!-- 5. GAMES -->
-    <section class="chapter" id="sec-games">
-      <div class="section-head">
+    <!-- SLIDE 3: 7-GAME CAROUSEL (Matches Reference Screenshot 1000021187.jpg) -->
+    <section class="orbit-slide" data-index="3">
+      <div class="slide-head-row">
         <div>
           <div class="eyebrow">Play Together</div>
-          <h2>Games</h2>
+          <h2 class="serif slide-heading">Games</h2>
         </div>
-        <button type="button" class="btn-small" id="bump-score-btn">+1 Score</button>
+        <div class="score-pill" id="score-pill">Aksh 0 &middot; Pari 0</div>
       </div>
-      <div id="scores-list" class="status-grid"></div>
-      <div class="mood-row">
-        <input type="text" id="game-entry-input" class="field" placeholder="Add a quick note/truth/dare entry..." />
-        <button type="button" id="add-game-entry-btn" class="btn-secondary">Add</button>
+
+      <div class="game-carousel">
+        <div class="game-spotlight" id="game-spotlight">
+          <div class="game-icon" id="g-icon"></div>
+          <h3 class="serif game-title" id="g-title">Truth or Dare</h3>
+          <p class="game-desc" id="g-desc">Cute, deep &amp; funny prompts</p>
+          <button type="button" class="cream-btn" id="play-game-btn">Play Game</button>
+        </div>
       </div>
-      <div id="games-entries-list" class="stack-list"></div>
+
+      <div class="car-dots" id="game-dots" aria-label="Game slides"></div>
     </section>
 
-    <!-- 6. OUR WEBSITES -->
-    <section class="chapter" id="sec-websites">
-      <div class="section-head">
+    <!-- SLIDE 4: LOVE LETTERS -->
+    <section class="orbit-slide" data-index="4">
+      <div class="slide-head-row">
+        <div>
+          <div class="eyebrow">Letters</div>
+          <h2 class="serif slide-heading">Love Letters</h2>
+        </div>
+        <button type="button" class="ghost-btn sm" id="open-letter-btn">+ Write</button>
+      </div>
+      <div class="slide-scroll" id="letters-list"></div>
+    </section>
+
+    <!-- SLIDE 5: GIFTS -->
+    <section class="orbit-slide" data-index="5">
+      <div class="slide-head-row">
+        <div>
+          <div class="eyebrow">Keepsakes</div>
+          <h2 class="serif slide-heading">Gifts</h2>
+        </div>
+        <button type="button" class="ghost-btn sm" id="open-gift-btn">+ Add</button>
+      </div>
+      <div class="slide-scroll" id="gifts-list"></div>
+    </section>
+
+    <!-- SLIDE 6: OUR WEBSITES -->
+    <section class="orbit-slide" data-index="6">
+      <div class="slide-head-row">
         <div>
           <div class="eyebrow">Bookmarks</div>
-          <h2>Our Websites</h2>
+          <h2 class="serif slide-heading">Our Websites</h2>
         </div>
-        <button type="button" class="btn-small" id="toggle-site-form">+ Add</button>
+        <button type="button" class="ghost-btn sm" id="open-site-btn">+ Add</button>
       </div>
-
-      <form id="site-form" class="card-form hidden">
-        <input type="text" id="w-title" class="field" placeholder="Website title" required />
-        <input type="url" id="w-url" class="field" placeholder="https://..." required />
-        <input type="text" id="w-icon" class="field" placeholder="Icon (e.g. 🌸)" />
-        <input type="text" id="w-desc" class="field" placeholder="Short description" />
-        <button type="submit" class="btn-primary">Save Link</button>
-      </form>
-
-      <div id="websites-list" class="stack-list"></div>
+      <div class="slide-scroll" id="sites-list"></div>
     </section>
   </main>
 
+  <!-- UP/DOWN QUICK ORBIT HINT -->
+  <div class="orbit-nav-hint" aria-label="Scroll slides">
+    <button type="button" class="hint-btn" id="prev-slide-btn" aria-label="Previous slide">&uarr;</button>
+    <span id="slide-counter">1 / 7</span>
+    <button type="button" class="hint-btn" id="next-slide-btn" aria-label="Next slide">&darr;</button>
+  </div>
+
+  <!-- FLOATING "I MISS YOU" CREAM PILL -->
   <button type="button" id="miss-you-btn">
-    <span>❤️</span>
     <span id="miss-you-label">I miss you</span>
-    <span id="miss-you-count">0</span>
+    <span class="miss-badge" id="miss-you-count">52</span>
   </button>
 
+  <!-- MODALS -->
+  <div class="modal-backdrop" id="mood-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="serif">Update Mood</h3>
+        <button type="button" class="icon-btn" data-close="mood-modal">&times;</button>
+      </div>
+      <form id="mood-form">
+        <input id="mood-input" class="input" maxlength="25" placeholder="Max 25 characters..." required />
+        <button type="submit" class="cream-btn full-btn" style="margin-top:12px;">Save Mood</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="moment-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="serif">Add Moment</h3>
+        <button type="button" class="icon-btn" data-close="moment-modal">&times;</button>
+      </div>
+      <form id="moment-form">
+        <input id="m-title" class="input" placeholder="Title" required />
+        <input id="m-date" class="input" type="date" value="2027-01-01" required />
+        <textarea id="m-desc" class="textarea" placeholder="Write what made it special..." required></textarea>
+        <input id="m-photos" class="input" type="file" accept="image/*" multiple />
+        <button type="submit" class="cream-btn full-btn" style="margin-top:8px;">Save Moment</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="letter-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="serif">Write Love Letter</h3>
+        <button type="button" class="icon-btn" data-close="letter-modal">&times;</button>
+      </div>
+      <form id="letter-form">
+        <input id="lt-title" class="input" placeholder="Title" required />
+        <input id="lt-tag" class="input" placeholder="Open when..." required />
+        <textarea id="lt-body" class="textarea" placeholder="Write your letter..." required></textarea>
+        <button type="submit" class="cream-btn full-btn" style="margin-top:8px;">Save Letter</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="gift-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="serif">Add Keepsake</h3>
+        <button type="button" class="icon-btn" data-close="gift-modal">&times;</button>
+      </div>
+      <form id="gift-form">
+        <input id="gf-name" class="input" placeholder="Gift name" required />
+        <input id="gf-date" class="input" type="date" value="2027-01-01" />
+        <input id="gf-note" class="input" placeholder="Short note..." />
+        <button type="submit" class="cream-btn full-btn" style="margin-top:8px;">Save Gift</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="site-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="serif">Add Website</h3>
+        <button type="button" class="icon-btn" data-close="site-modal">&times;</button>
+      </div>
+      <form id="site-form">
+        <input id="sf-title" class="input" placeholder="Title" required />
+        <input id="sf-url" class="input" placeholder="https://..." required />
+        <input id="sf-desc" class="input" placeholder="Description..." />
+        <button type="submit" class="cream-btn full-btn" style="margin-top:8px;">Save Website</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DETAIL READER MODAL (makes every Moment, Letter, Gift & Website openable) -->
+  <div class="modal-backdrop" id="detail-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" id="detail-eyebrow">Details</div>
+          <h3 class="serif" id="detail-title">Title</h3>
+        </div>
+        <button type="button" class="icon-btn" data-close="detail-modal">&times;</button>
+      </div>
+      <div id="detail-body" class="detail-body"></div>
+      <div id="detail-actions" class="slide-actions" style="justify-content:flex-end;"></div>
+    </div>
+  </div>
+
+  <!-- GAME LAUNCH CONFIRMATION -->
+  <div class="modal-backdrop" id="launch-modal">
+    <div class="modal center-modal">
+      <h3 class="serif" id="launch-title">Truth or Dare</h3>
+      <p class="slide-sub" style="margin:6px 0 14px;">Ready to play?</p>
+      <label class="fs-toggle">
+        <input type="checkbox" id="launch-fs-switch" />
+        <span>Launch fullscreen</span>
+      </label>
+      <div class="slide-actions" style="justify-content:center;">
+        <button type="button" class="ghost-btn" data-close="launch-modal">Cancel</button>
+        <button type="button" class="cream-btn" id="launch-confirm-btn">Start</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN GAME OVERLAY -->
+  <div id="game-overlay">
+    <div class="overlay-bar">
+      <div>
+        <div class="eyebrow">Play Together</div>
+        <div class="serif overlay-heading" id="overlay-title">Game</div>
+      </div>
+      <div class="header-actions">
+        <span class="score-pill" id="overlay-user">Aksh</span>
+        <button type="button" class="ghost-btn sm" id="overlay-close-btn">Close</button>
+      </div>
+    </div>
+    <div class="overlay-body" id="overlay-body"></div>
+  </div>
+
+  <div id="toast" role="status"></div>
   <script src="script.js"></script>
 </body>
 </html>

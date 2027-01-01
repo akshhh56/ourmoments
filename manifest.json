@@ -1,8 +1,8 @@
 {
   "name": "Our Moments — Aksh & Pari",
   "short_name": "Our Moments",
-  "start_url": ".",
   "display": "standalone",
-  "background_color": "#111013",
-  "theme_color": "#111013"
+  "background_color": "#111012",
+  "theme_color": "#19171a",
+  "start_url": "./index.html"
 }
