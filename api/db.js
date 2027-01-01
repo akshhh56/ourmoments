@@ -75,16 +75,30 @@ export default async function handler(req, res) {
     // 3. Theme & Background Photo Sync
     if (action === 'save_theme' && req.method === 'POST') {
       const theme = String(req.body?.theme || '2027');
-      const { error } = await supabase.from('app_settings').upsert({ setting_key: 'theme', setting_value: theme });
+      const { error } = await supabase.from('app_settings').upsert({ setting_key: 'theme', setting_value: theme }, { onConflict: 'setting_key' });
       if (error) throw error;
       return res.status(200).json({ ok: true });
     }
 
+    if (action === 'get_bg' && req.method === 'GET') {
+      const { data, error } = await supabase
+        .from('app_settings')
+        .select('setting_key, setting_value')
+        .in('setting_key', ['theme', 'bg_photo']);
+      if (error) throw error;
+      const cfg = {};
+      for (const s of data || []) cfg[s.setting_key] = s.setting_value;
+      res.setHeader('Cache-Control', 'no-store, max-age=0');
+      return res.status(200).json({ ok: true, theme: cfg.theme || '2027', bgPhoto: cfg.bg_photo || '' });
+    }
+
     if (action === 'save_bg_photo' && req.method === 'POST') {
       const photo = String(req.body?.photo || '');
-      const { error } = await supabase.from('app_settings').upsert({ setting_key: 'bg_photo', setting_value: photo });
+      const { error } = await supabase
+        .from('app_settings')
+        .upsert({ setting_key: 'bg_photo', setting_value: photo }, { onConflict: 'setting_key' });
       if (error) throw error;
-      return res.status(200).json({ ok: true });
+      return res.status(200).json({ ok: true, size: photo.length });
     }
 
     // 4. Presence & Mood
