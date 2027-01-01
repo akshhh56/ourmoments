@@ -13,6 +13,10 @@
 </head>
 <body>
 
+  <!-- CUSTOM BACKGROUND PHOTO LAYER -->
+  <div id="custom-bg-layer" aria-hidden="true"></div>
+  <div id="custom-bg-scrim" aria-hidden="true"></div>
+
   <!-- PRELOADER (ISOLATED SO IT NEVER GETS STUCK) -->
   <div id="preloader">
     <div class="preload-sub">OUR MOMENTS</div>
@@ -44,13 +48,13 @@
     })();
   </script>
 
-  <!-- PASSWORD LOCK SCREEN (SQL VERIFIED) -->
+  <!-- LOCK SCREEN (SUPABASE /api/db?action=verify) -->
   <div id="lock-screen">
     <div class="lock-card">
       <div class="eyebrow">Private Space</div>
       <h2>Aksh &amp; Pari</h2>
-      <p>Enter your 4-digit passcode to open Our Moments.</p>
-      <input type="password" id="pin-input" class="pin-input" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" />
+      <p>Enter your passcode to open Our Moments.</p>
+      <input type="password" id="pin-input" class="pin-input" inputmode="numeric" maxlength="10" placeholder="••••" autocomplete="off" />
       <button type="button" id="unlock-btn" class="btn-primary">Unlock</button>
       <div id="lock-error" class="lock-error"></div>
     </div>
@@ -68,16 +72,27 @@
 
   <div id="drawer-backdrop"></div>
   <aside id="drawer">
-    <div class="drawer-label">Profile</div>
+    <div class="drawer-label">Profile &amp; Presence</div>
     <button type="button" class="drawer-btn" id="switch-aksh">Viewing as: Aksh</button>
     <button type="button" class="drawer-btn" id="switch-pari">Switch to: Pari</button>
+    <div id="presence-summary" class="drawer-meta">Checking status...</div>
 
     <div class="drawer-label">Navigate</div>
     <button type="button" class="drawer-btn" data-jump="sec-home">Home &amp; Timer</button>
-    <button type="button" class="drawer-btn" data-jump="sec-hearts">I Miss You Log</button>
+    <button type="button" class="drawer-btn" data-jump="sec-moments">Moments</button>
+    <button type="button" class="drawer-btn" data-jump="sec-letters">Letters</button>
+    <button type="button" class="drawer-btn" data-jump="sec-gifts">Gifts</button>
+    <button type="button" class="drawer-btn" data-jump="sec-games">Games</button>
+    <button type="button" class="drawer-btn" data-jump="sec-websites">Our Websites</button>
 
-    <div class="drawer-label">Appearance &amp; Security</div>
-    <button type="button" class="drawer-btn" id="drawer-theme-btn">Switch Theme</button>
+    <div class="drawer-label">Photo Background &amp; Theme</div>
+    <button type="button" class="drawer-btn" id="drawer-theme-btn">Switch Theme (Synced)</button>
+    <label class="drawer-btn upload-label" for="bg-photo-input">Upload BG Photo (Synced)</label>
+    <input type="file" id="bg-photo-input" accept="image/*" class="hidden" />
+    <button type="button" class="drawer-btn" id="clear-bg-photo-btn">Remove BG Photo</button>
+    <div id="bg-sync-status" class="drawer-meta">No custom photo set</div>
+
+    <div class="drawer-label">Security</div>
     <button type="button" class="drawer-btn" id="lock-now-btn">Lock Website</button>
   </aside>
 
@@ -86,22 +101,31 @@
   </div>
 
   <main>
+    <!-- 1. HOME, TIMER, MOOD & HEARTS -->
     <section class="chapter" id="sec-home">
-      <div class="eyebrow">First Day of the Year 2027</div>
+      <div class="eyebrow">Together Since Dec 24, 2026</div>
       <h1>Aksh &amp; Pari</h1>
-      <p class="subtitle">Together since December 24, 2026 · 01:38 AM</p>
+      <p class="subtitle" id="unread-banner">Syncing with Supabase...</p>
+
       <div class="timer-grid">
         <div class="timer-box"><div class="timer-num" id="t-days">0</div><div class="timer-lbl">Days</div></div>
         <div class="timer-box"><div class="timer-num" id="t-hours">0</div><div class="timer-lbl">Hours</div></div>
         <div class="timer-box"><div class="timer-num" id="t-mins">0</div><div class="timer-lbl">Mins</div></div>
         <div class="timer-box"><div class="timer-num" id="t-secs">0</div><div class="timer-lbl">Secs</div></div>
       </div>
-    </section>
 
-    <section class="chapter" id="sec-hearts">
-      <div class="eyebrow">Live Sync</div>
-      <h2>Hearts Sent</h2>
-      <p class="subtitle">Tap the button below as many times as you miss each other. Every tap syncs straight to SQL.</p>
+      <div class="bg-toolbar">
+        <label class="btn-secondary upload-label" for="bg-photo-input-inline">Set BG Photo</label>
+        <input type="file" id="bg-photo-input-inline" accept="image/*" class="hidden" />
+        <button type="button" class="btn-secondary" id="clear-bg-photo-inline">Reset BG</button>
+      </div>
+
+      <div class="mood-row">
+        <input type="text" id="mood-input" class="field" maxlength="25" placeholder="Current mood (max 25 chars)..." />
+        <button type="button" id="save-mood-btn" class="btn-secondary">Save Mood</button>
+      </div>
+      <div id="status-cards" class="status-grid"></div>
+
       <div class="heart-stats">
         <div class="stat-card">
           <strong id="aksh-hearts">0</strong>
@@ -113,6 +137,108 @@
         </div>
       </div>
       <p id="pending-status" class="pending-status"></p>
+    </section>
+
+    <!-- 2. MOMENTS -->
+    <section class="chapter" id="sec-moments">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Memories</div>
+          <h2>Moments</h2>
+        </div>
+        <button type="button" class="btn-small" id="toggle-moment-form">+ Add</button>
+      </div>
+
+      <form id="moment-form" class="card-form hidden">
+        <input type="text" id="m-title" class="field" placeholder="Moment title" required />
+        <input type="date" id="m-date" class="field" required />
+        <input type="time" id="m-time" class="field" />
+        <textarea id="m-desc" class="field" rows="2" placeholder="Description..."></textarea>
+        <input type="file" id="m-photos" class="field" accept="image/*" multiple />
+        <button type="submit" class="btn-primary">Save Moment</button>
+      </form>
+
+      <div id="moments-list" class="stack-list"></div>
+    </section>
+
+    <!-- 3. LETTERS -->
+    <section class="chapter" id="sec-letters">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Open When</div>
+          <h2>Letters</h2>
+        </div>
+        <button type="button" class="btn-small" id="toggle-letter-form">+ Write</button>
+      </div>
+
+      <form id="letter-form" class="card-form hidden">
+        <input type="text" id="l-title" class="field" placeholder="Letter title" required />
+        <input type="text" id="l-tag" class="field" placeholder="Open when tag (e.g. missing you)" />
+        <textarea id="l-content" class="field" rows="3" placeholder="Write your letter..." required></textarea>
+        <button type="submit" class="btn-primary">Save Letter</button>
+      </form>
+
+      <div id="letters-list" class="stack-list"></div>
+    </section>
+
+    <!-- 4. GIFTS -->
+    <section class="chapter" id="sec-gifts">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Keepsakes</div>
+          <h2>Gifts</h2>
+        </div>
+        <button type="button" class="btn-small" id="toggle-gift-form">+ Add</button>
+      </div>
+
+      <form id="gift-form" class="card-form hidden">
+        <input type="text" id="g-name" class="field" placeholder="Gift name" required />
+        <input type="text" id="g-occasion" class="field" placeholder="Occasion" />
+        <input type="date" id="g-date" class="field" required />
+        <textarea id="g-notes" class="field" rows="2" placeholder="Notes..."></textarea>
+        <input type="file" id="g-photos" class="field" accept="image/*" multiple />
+        <button type="submit" class="btn-primary">Save Gift</button>
+      </form>
+
+      <div id="gifts-list" class="stack-list"></div>
+    </section>
+
+    <!-- 5. GAMES -->
+    <section class="chapter" id="sec-games">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Play Together</div>
+          <h2>Games</h2>
+        </div>
+        <button type="button" class="btn-small" id="bump-score-btn">+1 Score</button>
+      </div>
+      <div id="scores-list" class="status-grid"></div>
+      <div class="mood-row">
+        <input type="text" id="game-entry-input" class="field" placeholder="Add a quick note/truth/dare entry..." />
+        <button type="button" id="add-game-entry-btn" class="btn-secondary">Add</button>
+      </div>
+      <div id="games-entries-list" class="stack-list"></div>
+    </section>
+
+    <!-- 6. OUR WEBSITES -->
+    <section class="chapter" id="sec-websites">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Bookmarks</div>
+          <h2>Our Websites</h2>
+        </div>
+        <button type="button" class="btn-small" id="toggle-site-form">+ Add</button>
+      </div>
+
+      <form id="site-form" class="card-form hidden">
+        <input type="text" id="w-title" class="field" placeholder="Website title" required />
+        <input type="url" id="w-url" class="field" placeholder="https://..." required />
+        <input type="text" id="w-icon" class="field" placeholder="Icon (e.g. 🌸)" />
+        <input type="text" id="w-desc" class="field" placeholder="Short description" />
+        <button type="submit" class="btn-primary">Save Link</button>
+      </form>
+
+      <div id="websites-list" class="stack-list"></div>
     </section>
   </main>
 
