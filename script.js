@@ -453,8 +453,12 @@ document.getElementById('bg-file-input').addEventListener('change', async e => {
   if (!f) return;
   const dataUrl = await compressImage(f, 1280);
   applyBgPhoto(dataUrl);
-  api('save_bg_photo', 'POST', { photo: dataUrl }).catch(() => {});
-  toast('Background photo updated');
+  try {
+    await api('save_bg_photo', 'POST', { photo: dataUrl });
+    toast('Background synced for both!');
+  } catch (err) {
+    toast('Saved locally (sync failed)');
+  }
   toggleDrawer(false);
 });
 
@@ -475,17 +479,24 @@ async function checkPin() {
   if (!pin) return;
   err.textContent = '';
   try {
-    const res = await api('verify', 'POST', { passcode: pin });
-    if (res.ok) {
+    const res = await fetch(`${API_URL}?action=verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passcode: pin })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok) {
       sessionStorage.setItem('om_unlocked', '1');
       lockScreen.classList.add('hidden');
       document.getElementById('pin-input').value = '';
       loadDashboard();
-    } else {
+    } else if (res.status === 401 || data.ok === false) {
       err.textContent = 'Incorrect passcode';
+    } else {
+      err.textContent = data.error || `Server error (${res.status})`;
     }
   } catch (e) {
-    err.textContent = 'Could not reach database server';
+    err.textContent = 'Network error — try again';
   }
 }
 document.getElementById('unlock-btn').addEventListener('click', checkPin);
@@ -659,6 +670,7 @@ document.getElementById('launch-confirm-btn').addEventListener('click', () => {
   document.getElementById('launch-modal').classList.remove('open');
   const ov = document.getElementById('game-overlay');
   ov.classList.add('open');
+  document.body.style.overflow = 'hidden';
   if (document.getElementById('launch-fs-switch').checked && ov.requestFullscreen) ov.requestFullscreen().catch(() => {});
   openGameId = GAMES[state.gameIdx].id;
   document.getElementById('overlay-title').textContent = GAMES[state.gameIdx].title;
@@ -672,6 +684,7 @@ document.getElementById('overlay-close-btn').addEventListener('click', () => {
   stopGamePoll();
   openGameId = null;
   document.getElementById('game-overlay').classList.remove('open');
+  document.body.style.overflow = '';
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 });
 
@@ -1080,3 +1093,202 @@ renderGameCarousel = function() {
     spot.classList.add('swap');
   }
 };
+
+/* ---------- FULLSCREEN PHOTO LIGHTBOX ---------- */
+function openLightbox(src) {
+  const lb = document.getElementById('photo-lightbox');
+  const img = document.getElementById('lightbox-img');
+  if (!lb || !img || !src) return;
+  img.src = src;
+  lb.classList.add('open');
+}
+function closeLightbox() {
+  const lb = document.getElementById('photo-lightbox');
+  if (lb) lb.classList.remove('open');
+}
+document.getElementById('lightbox-close-btn').addEventListener('click', closeLightbox);
+document.getElementById('photo-lightbox').addEventListener('click', e => {
+  if (e.target.id === 'photo-lightbox') closeLightbox();
+});
+
+/* ---------- 3-SECOND HOLD TO DELETE ---------- */
+function attachHoldDelete(btn, onConfirm) {
+  if (!btn) return;
+  let timer = null;
+  let holding = false;
+  function start(ev) {
+    ev.preventDefault();
+    if (holding) return;
+    holding = true;
+    btn.classList.add('holding');
+    timer = setTimeout(() => {
+      holding = false;
+      btn.classList.remove('holding');
+      onConfirm();
+    }, 3000);
+  }
+  function cancel() {
+    if (!holding) return;
+    holding = false;
+    clearTimeout(timer);
+    btn.classList.remove('holding');
+  }
+  btn.addEventListener('mousedown', start);
+  btn.addEventListener('mouseup', cancel);
+  btn.addEventListener('mouseleave', cancel);
+  btn.addEventListener('touchstart', start, { passive: false });
+  btn.addEventListener('touchend', cancel);
+  btn.addEventListener('touchcancel', cancel);
+}
+
+/* Override detail reader to support fullscreen photos + 3s hold-to-delete */
+function openItemWithHoldDelete(kind, item, idx) {
+  const titleEl = document.getElementById('detail-title');
+  const eyeEl = document.getElementById('detail-eyebrow');
+  const bodyEl = document.getElementById('detail-body');
+  const actEl = document.getElementById('detail-actions');
+  const modal = document.getElementById('detail-modal');
+
+  let photos = [];
+  let eye = 'Details', title = '', bodyText = '', extraBtn = '';
+  if (kind === 'moment') {
+    eye = `${item.moment_date || ''} · by ${item.added_by || 'Aksh'}`;
+    title = item.title || 'Moment';
+    bodyText = item.description || '';
+    photos = Array.isArray(item.photos) ? item.photos : [];
+  } else if (kind === 'letter') {
+    eye = `From ${item.author || 'Aksh'} · ${item.open_when_tag || 'Letter'}`;
+    title = item.title || 'Love Letter';
+    bodyText = item.content || '';
+  } else if (kind === 'gift') {
+    eye = `${item.gift_date || ''} · from ${item.given_by || 'Aksh'}`;
+    title = item.gift_name || 'Gift';
+    bodyText = item.notes || 'Special keepsake';
+    photos = Array.isArray(item.photos) ? item.photos : [];
+  } else if (kind === 'website') {
+    eye = 'Website';
+    title = item.title || 'Website';
+    bodyText = item.description || '';
+    const safeUrl = /^https?:\/\//i.test(item.url || '') ? item.url : 'https://' + (item.url || '');
+    extraBtn = `<a class="cream-btn" style="text-decoration:none;" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">Open</a>`;
+  }
+
+  eyeEl.textContent = eye;
+  titleEl.textContent = title;
+  let html = `<div>${esc(bodyText)}</div>`;
+  if (photos.length) {
+    html += `<div class="detail-photos">${photos.map(src => `<img class="zoomable-photo" src="${src}" alt="Photo" />`).join('')}</div>`;
+  }
+  bodyEl.innerHTML = html;
+  bodyEl.querySelectorAll('.zoomable-photo').forEach(img => {
+    img.addEventListener('click', () => openLightbox(img.src));
+  });
+
+  actEl.innerHTML = `${extraBtn}<button type="button" class="hold-del-btn" id="detail-hold-del"><span class="hold-fill"></span><span class="hold-txt">Hold 3s to Delete</span></button>`;
+  attachHoldDelete(document.getElementById('detail-hold-del'), () => {
+    if (kind === 'moment') {
+      state.moments.splice(idx, 1);
+      renderMoments();
+      if (item.id != null) api('delete_moment', 'POST', { id: item.id }).catch(() => {});
+    } else if (kind === 'letter') {
+      state.letters.splice(idx, 1);
+      renderLetters();
+      if (item.id != null) api('delete_letter', 'POST', { id: item.id }).catch(() => {});
+    } else if (kind === 'gift') {
+      state.gifts.splice(idx, 1);
+      renderGifts();
+      if (item.id != null) api('delete_gift', 'POST', { id: item.id }).catch(() => {});
+    } else if (kind === 'website') {
+      state.websites.splice(idx, 1);
+      renderSites();
+      if (item.id != null) api('delete_website', 'POST', { id: item.id }).catch(() => {});
+    }
+    modal.classList.remove('open');
+    toast('Deleted');
+  });
+
+  modal.classList.add('open');
+}
+
+/* Re-bind list renders with photo lightbox + 3s hold-to-delete */
+renderMoments = function() {
+  const box = document.getElementById('moments-list');
+  box.innerHTML = state.moments.map((m, i) => `
+    <div class="item-card openable" data-open-moment="${i}">
+      <div class="item-eyebrow">${esc(m.moment_date)} &middot; by ${esc(m.added_by || 'Aksh')}</div>
+      <div class="item-title">${esc(m.title)}</div>
+      <div class="item-body">${esc(m.description || '')}</div>
+      ${(Array.isArray(m.photos) && m.photos.length) ? `<div class="photo-strip">${m.photos.map(src => `<img class="zoomable-photo" src="${src}" alt="Moment" />`).join('')}</div>` : ''}
+    </div>
+  `).join('') || '<p class="slide-sub">No moments yet.</p>';
+  box.querySelectorAll('.zoomable-photo').forEach(img => {
+    img.addEventListener('click', ev => { ev.stopPropagation(); openLightbox(img.src); });
+  });
+  box.querySelectorAll('[data-open-moment]').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = Number(el.dataset.openMoment);
+      if (state.moments[idx]) openItemWithHoldDelete('moment', state.moments[idx], idx);
+    });
+  });
+};
+
+renderLetters = function() {
+  const box = document.getElementById('letters-list');
+  box.innerHTML = state.letters.map((l, i) => `
+    <div class="item-card openable" data-open-letter="${i}">
+      <div class="item-eyebrow">${esc(l.author || 'Aksh')} &middot; ${esc(l.open_when_tag || l.title || 'Note')}</div>
+      <div class="item-quote">&ldquo;${esc(l.content)}&rdquo;</div>
+    </div>
+  `).join('') || '<p class="slide-sub">No letters yet.</p>';
+  box.querySelectorAll('[data-open-letter]').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = Number(el.dataset.openLetter);
+      if (state.letters[idx]) openItemWithHoldDelete('letter', state.letters[idx], idx);
+    });
+  });
+};
+
+renderGifts = function() {
+  const box = document.getElementById('gifts-list');
+  box.innerHTML = state.gifts.map((g, i) => `
+    <div class="item-card openable" data-open-gift="${i}">
+      <div class="item-eyebrow">${esc(g.gift_date || '')} &middot; from ${esc(g.given_by || 'Aksh')}</div>
+      <div class="item-title">🎁 ${esc(g.gift_name)}</div>
+      <div class="item-body">${esc(g.notes || '')}</div>
+    </div>
+  `).join('') || '<p class="slide-sub">No gifts yet.</p>';
+  box.querySelectorAll('[data-open-gift]').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = Number(el.dataset.openGift);
+      if (state.gifts[idx]) openItemWithHoldDelete('gift', state.gifts[idx], idx);
+    });
+  });
+};
+
+renderSites = function() {
+  const box = document.getElementById('sites-list');
+  box.innerHTML = state.websites.map((w, i) => `
+    <div class="item-card openable" data-open-site="${i}">
+      <div class="item-title" style="color:var(--rose);">🌐 ${esc(w.title)}</div>
+      <div class="item-body">${esc(w.description || '')}</div>
+    </div>
+  `).join('') || '<p class="slide-sub">No websites yet.</p>';
+  box.querySelectorAll('[data-open-site]').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = Number(el.dataset.openSite);
+      if (state.websites[idx]) openItemWithHoldDelete('website', state.websites[idx], idx);
+    });
+  });
+};
+
+/* Re-render with updated handlers & auto-refresh shared bg/theme every 12s */
+renderMoments();
+renderLetters();
+renderGifts();
+renderSites();
+if (window._bgSyncTimer) clearInterval(window._bgSyncTimer);
+window._bgSyncTimer = setInterval(() => {
+  if (document.visibilityState === 'visible' && sessionStorage.getItem('om_unlocked') === '1') {
+    loadDashboard();
+  }
+}, 12000);
