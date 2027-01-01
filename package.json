@@ -1,7 +1,12 @@
 {
-  "name": "ourmoments-pari-aksh",
-  "type": "module",
+  "name": "ourmoments",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.0"
+    "express": "^4.19.2",
+    "pg": "^8.12.0"
   }
 }
