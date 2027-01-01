@@ -51,8 +51,18 @@ function updateUserUI() {
   localStorage.setItem('om_user', currentUser);
   renderHeartCounts();
 }
-document.getElementById('switch-aksh')?.addEventListener('click', () => { currentUser = 'Aksh'; updateUserUI(); toggleDrawer(false); });
-document.getElementById('switch-pari')?.addEventListener('click', () => { currentUser = 'Pari'; updateUserUI(); toggleDrawer(false); });
+document.getElementById('switch-aksh')?.addEventListener('click', () => {
+  currentUser = 'Aksh';
+  updateUserUI();
+  toggleDrawer(false);
+  fetchHearts();
+});
+document.getElementById('switch-pari')?.addEventListener('click', () => {
+  currentUser = 'Pari';
+  updateUserUI();
+  toggleDrawer(false);
+  fetchHearts();
+});
 document.querySelectorAll('[data-jump]').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.getElementById(btn.dataset.jump)?.scrollIntoView({ behavior: 'smooth' });
@@ -60,7 +70,7 @@ document.querySelectorAll('[data-jump]').forEach((btn) => {
   });
 });
 
-// SQL PASSWORD LOCK
+// SQL / SUPABASE PASSWORD LOCK (/api/db?action=verify)
 const lockScreen = document.getElementById('lock-screen');
 const pinInput = document.getElementById('pin-input');
 const lockError = document.getElementById('lock-error');
@@ -80,10 +90,10 @@ async function verifyPin() {
   if (lockError) lockError.textContent = '';
 
   try {
-    const res = await fetch('/api/verify-pin', {
+    const res = await fetch('/api/db?action=verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pin })
+      body: JSON.stringify({ passcode: pin })
     });
     const data = await res.json();
     if (res.ok && data.ok) {
@@ -151,11 +161,11 @@ function renderHeartCounts() {
 
 async function fetchHearts() {
   try {
-    const res = await fetch('/api/miss-you');
+    const res = await fetch(`/api/db?action=dashboard&user=${encodeURIComponent(currentUser)}`);
     const data = await res.json();
-    if (data.ok) {
-      totals.Aksh = data.akshSent || 0;
-      totals.Pari = data.pariSent || 0;
+    if (res.ok && data.missTotals) {
+      totals.Aksh = Number(data.missTotals.Aksh) || 0;
+      totals.Pari = Number(data.missTotals.Pari) || 0;
       renderHeartCounts();
     }
   } catch {}
@@ -169,17 +179,17 @@ async function flushHearts() {
   if (pendingStatus) pendingStatus.textContent = `Sending ${batch} hearts...`;
 
   try {
-    const res = await fetch('/api/miss-you', {
+    const res = await fetch('/api/db?action=miss', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sender, amount: batch })
+      body: JSON.stringify({ sender, count: batch })
     });
     const data = await res.json();
     if (res.ok && data.ok) {
       pendingCount = Math.max(0, pendingCount - batch);
-      totals.Aksh = data.akshSent;
-      totals.Pari = data.pariSent;
-      if (pendingStatus) pendingStatus.textContent = `Sent ${batch} hearts ✓`;
+      const saved = Number(data.saved) || batch;
+      totals[sender] = (Number(totals[sender]) || 0) + saved;
+      if (pendingStatus) pendingStatus.textContent = `Sent ${saved} hearts ✓`;
       renderHeartCounts();
     } else if (pendingStatus) {
       pendingStatus.textContent = 'Retrying send...';
