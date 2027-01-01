@@ -72,7 +72,7 @@ function toast(msg) {
 }
 
 async function api(action, method = 'GET', body = null, query = '') {
-  const url = `${API_URL}?action=${encodeURIComponent(action)}${query}`;
+  const url = `${API_URL}?action=${encodeURIComponent(action)}${query}${method === 'GET' ? `&_=${Date.now()}` : ''}`;
   const opts = { method, headers: { 'Content-Type': 'application/json' } };
   if (body) opts.body = JSON.stringify(body);
   const res = await fetch(url, opts);
@@ -427,18 +427,35 @@ document.getElementById('drawer-theme-btn').addEventListener('click', () => {
 });
 
 /* ---------- COMPRESS & SYNC BG PHOTO ---------- */
-function compressImage(file, maxW = 1280) {
+function compressImage(file, maxW = 960, maxKB = 180) {
   return new Promise(resolve => {
     const reader = new FileReader();
     reader.onload = ev => {
       const img = new Image();
       img.onload = () => {
-        const scale = Math.min(1, maxW / img.width);
+        const maxH = Math.round(maxW * 1.4);
+        let scale = Math.min(1, maxW / img.width, maxH / img.height);
+        let w = Math.max(1, Math.round(img.width * scale));
+        let h = Math.max(1, Math.round(img.height * scale));
         const c = document.createElement('canvas');
-        c.width = Math.round(img.width * scale);
-        c.height = Math.round(img.height * scale);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        resolve(c.toDataURL('image/jpeg', 0.72));
+        const ctx = c.getContext('2d');
+        const targetLen = maxKB * 1024;
+        let dataUrl = '';
+
+        for (let pass = 0; pass < 2; pass++) {
+          c.width = w;
+          c.height = h;
+          ctx.fillStyle = '#0c0b0e';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          for (let q = 0.78; q >= 0.28; q -= 0.1) {
+            dataUrl = c.toDataURL('image/jpeg', q);
+            if (dataUrl.length <= targetLen) return resolve(dataUrl);
+          }
+          w = Math.max(320, Math.round(w * 0.75));
+          h = Math.max(320, Math.round(h * 0.75));
+        }
+        resolve(dataUrl);
       };
       img.onerror = () => resolve(ev.target.result);
       img.src = ev.target.result;
@@ -451,14 +468,16 @@ document.getElementById('upload-bg-btn').addEventListener('click', () => documen
 document.getElementById('bg-file-input').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0];
   if (!f) return;
-  const dataUrl = await compressImage(f, 1280);
+  toast('Compressing & syncing...');
+  const dataUrl = await compressImage(f, 960, 180);
   applyBgPhoto(dataUrl);
   try {
     await api('save_bg_photo', 'POST', { photo: dataUrl });
     toast('Background synced for both!');
   } catch (err) {
-    toast('Saved locally (sync failed)');
+    toast('Sync failed: ' + (err.message || 'Check server'));
   }
+  e.target.value = '';
   toggleDrawer(false);
 });
 
@@ -520,7 +539,7 @@ document.getElementById('moment-form').addEventListener('submit', async e => {
   e.preventDefault();
   const files = Array.from(document.getElementById('m-photos').files || []).slice(0, 4);
   const photos = [];
-  for (const f of files) photos.push(await compressImage(f, 900));
+  for (const f of files) photos.push(await compressImage(f, 900, 220));
   const payload = {
     title: document.getElementById('m-title').value.trim(),
     moment_date: document.getElementById('m-date').value,
@@ -1095,16 +1114,22 @@ renderGameCarousel = function() {
 };
 
 /* ---------- FULLSCREEN PHOTO LIGHTBOX ---------- */
+let _lbTimer = null;
 function openLightbox(src) {
   const lb = document.getElementById('photo-lightbox');
   const img = document.getElementById('lightbox-img');
   if (!lb || !img || !src) return;
+  clearTimeout(_lbTimer);
   img.src = src;
-  lb.classList.add('open');
+  requestAnimationFrame(() => lb.classList.add('open'));
 }
 function closeLightbox() {
   const lb = document.getElementById('photo-lightbox');
-  if (lb) lb.classList.remove('open');
+  const img = document.getElementById('lightbox-img');
+  if (!lb) return;
+  lb.classList.remove('open');
+  clearTimeout(_lbTimer);
+  _lbTimer = setTimeout(() => { if (img && !lb.classList.contains('open')) img.removeAttribute('src'); }, 280);
 }
 document.getElementById('lightbox-close-btn').addEventListener('click', closeLightbox);
 document.getElementById('photo-lightbox').addEventListener('click', e => {
@@ -1286,9 +1311,26 @@ renderMoments();
 renderLetters();
 renderGifts();
 renderSites();
+async function syncBgOnly() {
+  try {
+    const res = await fetch(`${API_URL}?action=get_bg&_=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const d = await res.json();
+    if (d.bgPhoto && d.bgPhoto !== state.bgPhoto) {
+      applyBgPhoto(d.bgPhoto);
+    }
+    if (d.theme) {
+      const idx = THEMES.findIndex(t => t.id === d.theme);
+      if (idx >= 0 && idx !== state.themeIdx) applyTheme(idx);
+    }
+  } catch (e) {}
+}
 if (window._bgSyncTimer) clearInterval(window._bgSyncTimer);
 window._bgSyncTimer = setInterval(() => {
   if (document.visibilityState === 'visible' && sessionStorage.getItem('om_unlocked') === '1') {
-    loadDashboard();
+    syncBgOnly();
   }
-}, 12000);
+}, 6000);
+window.addEventListener('focus', () => {
+  if (sessionStorage.getItem('om_unlocked') === '1') syncBgOnly();
+});
